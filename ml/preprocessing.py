@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime
 from typing import Any
 
 import numpy as np
@@ -12,7 +13,10 @@ from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler, TargetEncoder
 
-REFERENCE_YEAR = 2020
+
+def get_current_year() -> int:
+    """Return the current calendar year dynamically."""
+    return datetime.now().year
 
 LUXURY_BRANDS = {
     "Mercedes-Benz",
@@ -185,12 +189,13 @@ def clean_raw_dataset(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
     after_owner_filter = int(len(cleaned))
 
     # Remove impossible odometer typos (> 600,000 km) and pre-1994 extreme vintage outliers
+    current_year = get_current_year()
     cleaned = cleaned[
         (cleaned["selling_price"] > 0)
         & (cleaned["km_driven"] > 0)
         & (cleaned["km_driven"] <= 600000)
         & (cleaned["year"] >= 1994)
-        & (cleaned["year"] <= 2024)
+        & (cleaned["year"] <= current_year)
     ].copy()
     after_outlier_filter = int(len(cleaned))
 
@@ -220,14 +225,15 @@ def clean_raw_dataset(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
 
 
 def engineer_features(
-    df: pd.DataFrame, reference_year: int = REFERENCE_YEAR
+    df: pd.DataFrame, reference_year: int | None = None
 ) -> pd.DataFrame:
     """Create deterministic, leak-free domain features from prediction-time inputs."""
+    active_year = reference_year if reference_year is not None else get_current_year()
     out = df.copy()
     out["year"] = pd.to_numeric(out["year"], errors="coerce").astype(int)
     out["km_driven"] = pd.to_numeric(out["km_driven"], errors="coerce").astype(float)
 
-    out["car_age"] = np.maximum(0, reference_year - out["year"]).astype(float)
+    out["car_age"] = np.maximum(0, active_year - out["year"]).astype(float)
     effective_age = np.maximum(1.0, out["car_age"])
     out["avg_km_per_year"] = out["km_driven"] / effective_age
     out["log_km_driven"] = np.log1p(np.maximum(0.0, out["km_driven"]))

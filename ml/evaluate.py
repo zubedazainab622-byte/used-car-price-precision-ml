@@ -52,6 +52,27 @@ def compute_conformal_log_quantiles(
     }
 
 
+def validate_conformal_interval(
+    y_test: np.ndarray,
+    y_pred_test: np.ndarray,
+    conformal_stats: dict[str, Any],
+    tolerance_pct: float = 5.0,
+) -> dict[str, Any]:
+    """Statistically validate empirical test-set coverage of the calibrated prediction interval."""
+    y_test_arr = np.maximum(np.asarray(y_test, dtype=float), 1.0)
+    y_pred_arr = np.maximum(np.asarray(y_pred_test, dtype=float), 1.0)
+    low = y_pred_arr * np.exp(float(conformal_stats["lower_quantile"]))
+    high = y_pred_arr * np.exp(float(conformal_stats["upper_quantile"]))
+    empirical_coverage = float(np.mean((y_test_arr >= low) & (y_test_arr <= high)) * 100.0)
+    target = float(conformal_stats.get("coverage_target", 80.0))
+    is_validated = abs(empirical_coverage - target) <= tolerance_pct
+    return {
+        **conformal_stats,
+        "empirical_test_coverage_pct": round(empirical_coverage, 2),
+        "validated": bool(is_validated),
+    }
+
+
 def save_diagnostic_plots(
     y_test: np.ndarray,
     y_pred_best: np.ndarray,

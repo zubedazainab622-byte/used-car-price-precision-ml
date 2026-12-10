@@ -28,14 +28,15 @@ from ml.evaluate import (
     compute_conformal_log_quantiles,
     compute_regression_metrics,
     save_diagnostic_plots,
+    validate_conformal_interval,
 )
 from ml.preprocessing import (
-    REFERENCE_YEAR,
     VehicleSpecImputer,
     build_feature_preprocessor,
     clean_raw_dataset,
     engineer_features,
     get_brand_category,
+    get_current_year,
 )
 
 DATASET_PATH = ML_DIR / "dataset" / "car_details_v3.csv"
@@ -245,7 +246,7 @@ def build_analytics_summary(
 
     # 3. Impact of car age on price
     age_stats = (
-        df_clean[df_clean["car_age"] <= 20]
+        df_clean[df_clean["car_age"] <= 26]
         .groupby("car_age")
         .agg(
             avg_price=("selling_price", "mean"),
@@ -359,20 +360,32 @@ def build_analytics_summary(
         if pd.notna(row["count"])
     ]
 
-    # 8. Brand -> Models catalog & typical specs (for Prediction UI & depreciation baseline)
+    # 8. Brand -> Models catalog & typical specs (for Prediction UI & reliable market benchmark)
     catalog: dict[str, dict[str, Any]] = {}
     for brand, bgrp in df_clean.groupby("brand"):
         models_dict: dict[str, Any] = {}
         for model, mgrp in bgrp.groupby("model"):
             fuels = sorted(mgrp["fuel"].unique().tolist())
             transmissions = sorted(mgrp["transmission"].unique().tolist())
+            by_year: dict[str, dict[str, Any]] = {}
+            for yr, ygrp in mgrp.groupby("year"):
+                by_year[str(int(yr))] = {
+                    "count": int(len(ygrp)),
+                    "median_price": round(float(ygrp["selling_price"].median()), 0),
+                    "prices": [round(float(p), 0) for p in ygrp["selling_price"].tolist()],
+                }
             models_dict[model] = {
                 "count": int(len(mgrp)),
                 "fuels": fuels,
                 "transmissions": transmissions,
                 "min_year": int(mgrp["year"].min()),
                 "max_year": int(mgrp["year"].max()),
-                "median_price": round(float(mgrp["selling_price"].median()), 0),
+                "median_price": (
+                    round(float(mgrp["selling_price"].median()), 0)
+                    if len(mgrp) >= 15
+                    else None
+                ),
+                "by_year": by_year,
                 "typical_specs": {
                     fuel: {
                         "mileage_kmpl": round(spec_imputer.lookup_spec(brand, model, fuel, "mileage_kmpl"), 1),
@@ -389,20 +402,23 @@ def build_analytics_summary(
             "models": dict(sorted(models_dict.items())),
         }
 
-    # Segment depreciation retention curves (normalized to car_age <= 2 baseline)
+    # Segment depreciation retention curves (normalized to newest 2 years in dataset)
     segment_curves: dict[str, list[dict[str, Any]]] = {}
-    for seg, sgrp in df_clean[df_clean["car_age"] <= 15].groupby("brand_category"):
+    max_ds_year = int(df_clean["year"].max())
+    df_curve = df_clean.copy()
+    df_curve["years_since_newest"] = max_ds_year - df_curve["year"]
+    for seg, sgrp in df_curve[df_curve["years_since_newest"] <= 15].groupby("brand_category"):
         curve = (
-            sgrp.groupby("car_age")["selling_price"]
+            sgrp.groupby("years_since_newest")["selling_price"]
             .median()
             .reset_index()
-            .sort_values("car_age")
+            .sort_values("years_since_newest")
         )
-        base_price = float(curve[curve["car_age"] <= 2]["selling_price"].mean())
+        base_price = float(curve[curve["years_since_newest"] <= 2]["selling_price"].mean())
         if not np.isnan(base_price) and base_price > 0:
             segment_curves[seg] = [
                 {
-                    "car_age": int(r["car_age"]),
+                    "car_age": int(r["years_since_newest"]),
                     "median_price": round(float(r["selling_price"]), 0),
                     "retention_pct": round(min(100.0, float(r["selling_price"]) / base_price * 100.0), 1),
                 }
@@ -412,7 +428,7 @@ def build_analytics_summary(
     return {
         "dataset_summary": {
             "source": "CarDekho Used Car Dataset (car_details_v3.csv)",
-            "reference_year": REFERENCE_YEAR,
+            "training_calendar_year": get_current_year(),
             "total_clean_records": int(len(df_clean)),
             "unique_brands": int(df_clean["brand"].nunique()),
             "unique_models": int(df_clean["model"].nunique()),
@@ -420,6 +436,10 @@ def build_analytics_summary(
             "year_max": int(df_clean["year"].max()),
             "median_selling_price": round(float(df_clean["selling_price"].median()), 0),
             "mean_selling_price": round(float(df_clean["selling_price"].mean()), 0),
+            "median_km_driven": round(float(df_clean["km_driven"].median()), 0),
+            "global_spec_medians": {
+                k: round(float(v), 2) for k, v in spec_imputer.global_medians_.items()
+            },
             "cleaning_stats": cleaning_stats,
         },
         "price_distribution": price_distribution,
@@ -441,7 +461,7 @@ def train_and_save() -> dict[str, Any]:
     raw_df = pd.read_csv(DATASET_PATH)
 
     df_clean, cleaning_stats = clean_raw_dataset(raw_df)
-    df_feat = engineer_features(df_clean, reference_year=REFERENCE_YEAR)
+    df_feat = engineer_features(df_clean)
     print(f"Cleaning complete: {cleaning_stats}")
 
     target_col = "selling_price"
@@ -517,8 +537,9 @@ def train_and_save() -> dict[str, Any]:
     oof_preds = np.maximum(
         1.0, cross_val_predict(best_model, X_train, y_train, cv=cv, n_jobs=-1)
     )
-    conformal_stats = compute_conformal_log_quantiles(y_train, oof_preds, lower_q=0.10, upper_q=0.90)
-    print(f"Conformal 80% log-residual stats: {conformal_stats}")
+    raw_conformal = compute_conformal_log_quantiles(y_train, oof_preds, lower_q=0.10, upper_q=0.90)
+    conformal_stats = validate_conformal_interval(y_test, best_test_preds, raw_conformal, tolerance_pct=5.0)
+    print(f"Conformal 80% log-residual stats (validated on test set): {conformal_stats}")
 
     # Permutation feature importance on held-out test set
     feature_importances = compute_grouped_feature_importance(best_model, X_test, y_test)
