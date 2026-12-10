@@ -1,0 +1,597 @@
+"""End-to-end training pipeline: cleans data, tunes/evaluates 5 models, saves artifacts."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+import joblib
+import numpy as np
+import pandas as pd
+from sklearn.compose import TransformedTargetRegressor
+from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
+from sklearn.inspection import permutation_importance
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import KFold, RandomizedSearchCV, cross_val_predict, cross_val_score, train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.tree import DecisionTreeRegressor
+from xgboost import XGBRegressor
+
+ML_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = ML_DIR.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from ml.evaluate import (
+    compute_conformal_log_quantiles,
+    compute_regression_metrics,
+    save_diagnostic_plots,
+)
+from ml.preprocessing import (
+    REFERENCE_YEAR,
+    VehicleSpecImputer,
+    build_feature_preprocessor,
+    clean_raw_dataset,
+    engineer_features,
+    get_brand_category,
+)
+
+DATASET_PATH = ML_DIR / "dataset" / "car_details_v3.csv"
+SAVED_MODEL_DIR = ML_DIR / "saved_model"
+PLOTS_DIR = SAVED_MODEL_DIR / "plots"
+
+HUMAN_FEATURE_LABELS = {
+    "year": "Manufacturing Year",
+    "car_age": "Car Age (Years)",
+    "km_driven": "Kilometers Driven",
+    "avg_km_per_year": "Avg. Km / Year",
+    "log_km_driven": "Usage Intensity (Log Km)",
+    "owner_rank": "Previous Owners",
+    "mileage_kmpl": "Fuel Efficiency (kmpl)",
+    "engine_cc": "Engine Displacement (CC)",
+    "max_power_bhp": "Max Power (bhp)",
+    "seats": "Seating Capacity",
+    "brand": "Car Brand",
+    "brand_category": "Market Segment",
+    "fuel": "Fuel Type",
+    "seller_type": "Seller Type",
+    "transmission": "Transmission",
+    "ownership_category": "Ownership Tier",
+    "model": "Car Model",
+}
+
+
+def build_candidate_models() -> list[dict[str, Any]]:
+    """Define the 5 regression models and their tuning search spaces."""
+    return [
+        {
+            "name": "Linear Regression",
+            "estimator": LinearRegression(),
+            "param_dist": None,
+            "n_iter": 0,
+        },
+        {
+            "name": "Decision Tree Regressor",
+            "estimator": DecisionTreeRegressor(random_state=42),
+            "param_dist": {
+                "regressor__model__max_depth": [6, 8, 10, 14, 18, None],
+                "regressor__model__min_samples_split": [2, 5, 10, 20],
+                "regressor__model__min_samples_leaf": [1, 2, 4, 8],
+            },
+            "n_iter": 20,
+        },
+        {
+            "name": "Random Forest Regressor",
+            "estimator": RandomForestRegressor(random_state=42, n_jobs=-1),
+            "param_dist": {
+                "regressor__model__n_estimators": [150, 250, 350],
+                "regressor__model__max_depth": [12, 16, 22, None],
+                "regressor__model__min_samples_leaf": [1, 2, 4],
+                "regressor__model__max_features": [0.6, 0.8, 1.0],
+            },
+            "n_iter": 14,
+        },
+        {
+            "name": "Gradient Boosting Regressor",
+            "estimator": GradientBoostingRegressor(random_state=42),
+            "param_dist": {
+                "regressor__model__n_estimators": [150, 250, 350],
+                "regressor__model__learning_rate": [0.03, 0.05, 0.08, 0.12],
+                "regressor__model__max_depth": [3, 4, 5, 6],
+                "regressor__model__subsample": [0.8, 0.9, 1.0],
+            },
+            "n_iter": 14,
+        },
+        {
+            "name": "XGBoost Regressor",
+            "estimator": XGBRegressor(
+                random_state=42,
+                objective="reg:squarederror",
+                n_jobs=-1,
+                verbosity=0,
+            ),
+            "param_dist": {
+                "regressor__model__n_estimators": [200, 300, 450],
+                "regressor__model__learning_rate": [0.03, 0.05, 0.08, 0.1],
+                "regressor__model__max_depth": [4, 5, 6, 7],
+                "regressor__model__subsample": [0.8, 0.9, 1.0],
+                "regressor__model__colsample_bytree": [0.7, 0.85, 1.0],
+                "regressor__model__reg_lambda": [1.0, 3.0, 5.0],
+            },
+            "n_iter": 18,
+        },
+    ]
+
+
+def wrap_pipeline_regressor(estimator: Any) -> TransformedTargetRegressor:
+    """Wrap preprocessing + estimator with log1p target transformation."""
+    inner_pipeline = Pipeline(
+        steps=[
+            ("preprocessor", build_feature_preprocessor()),
+            ("model", estimator),
+        ]
+    )
+    return TransformedTargetRegressor(
+        regressor=inner_pipeline,
+        func=np.log1p,
+        inverse_func=np.expm1,
+    )
+
+
+def compute_grouped_feature_importance(
+    best_estimator: TransformedTargetRegressor,
+    X_test: pd.DataFrame,
+    y_test: np.ndarray,
+) -> list[dict[str, Any]]:
+    """Compute permutation importance on raw test columns for clean, model-agnostic attribution."""
+    # Permutation importance on raw input DataFrame evaluates true impact of each input column
+    raw_cols = [
+        "brand",
+        "model",
+        "year",
+        "car_age",
+        "km_driven",
+        "avg_km_per_year",
+        "fuel",
+        "seller_type",
+        "transmission",
+        "owner_rank",
+        "mileage_kmpl",
+        "engine_cc",
+        "max_power_bhp",
+        "seats",
+    ]
+    perm = permutation_importance(
+        best_estimator,
+        X_test,
+        y_test,
+        n_repeats=8,
+        random_state=42,
+        scoring="r2",
+        n_jobs=-1,
+    )
+
+    col_to_idx = {col: idx for idx, col in enumerate(X_test.columns)}
+    scores: list[tuple[str, float]] = []
+    for col in raw_cols:
+        if col in col_to_idx:
+            imp = max(0.0, float(perm.importances_mean[col_to_idx[col]]))
+            scores.append((col, imp))
+
+    # Merge year + car_age and km_driven + avg_km_per_year + log_km_driven? No, keep separate or report cleanly
+    total = sum(s for _, s in scores) or 1.0
+    ranked = sorted(scores, key=lambda x: x[1], reverse=True)
+    return [
+        {
+            "key": col,
+            "feature": HUMAN_FEATURE_LABELS.get(col, col),
+            "importance": round(val, 5),
+            "importance_pct": round((val / total) * 100.0, 2),
+        }
+        for col, val in ranked
+        if val > 0
+    ]
+
+
+def build_analytics_summary(
+    df_clean: pd.DataFrame,
+    cleaning_stats: dict[str, int],
+    spec_imputer: VehicleSpecImputer,
+    feature_importances: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Build real dataset analytics & valid vehicle catalog JSON for backend/frontend."""
+    # 1. Price Distribution (bins in INR Lakhs)
+    bins = [0, 200000, 400000, 600000, 800000, 1000000, 1500000, 2500000, 5000000, 15000000]
+    labels = [
+        "0-2L",
+        "2-4L",
+        "4-6L",
+        "6-8L",
+        "8-10L",
+        "10-15L",
+        "15-25L",
+        "25-50L",
+        "50L+",
+    ]
+    price_binned = pd.cut(df_clean["selling_price"], bins=bins, labels=labels, right=True)
+    price_counts = price_binned.value_counts().reindex(labels, fill_value=0)
+    price_distribution = [
+        {"range": str(lbl), "count": int(cnt)} for lbl, cnt in price_counts.items()
+    ]
+
+    # 2. Average resale price by brand (top 15 by volume + all brands summary)
+    brand_stats = (
+        df_clean.groupby("brand")
+        .agg(
+            avg_price=("selling_price", "mean"),
+            median_price=("selling_price", "median"),
+            count=("selling_price", "count"),
+        )
+        .reset_index()
+        .sort_values("count", ascending=False)
+    )
+    brand_avg_price = [
+        {
+            "brand": row["brand"],
+            "avg_price": round(float(row["avg_price"]), 0),
+            "median_price": round(float(row["median_price"]), 0),
+            "count": int(row["count"]),
+            "category": get_brand_category(row["brand"]),
+        }
+        for _, row in brand_stats.head(15).iterrows()
+    ]
+
+    # 3. Impact of car age on price
+    age_stats = (
+        df_clean[df_clean["car_age"] <= 20]
+        .groupby("car_age")
+        .agg(
+            avg_price=("selling_price", "mean"),
+            median_price=("selling_price", "median"),
+            count=("selling_price", "count"),
+        )
+        .reset_index()
+        .sort_values("car_age")
+    )
+    age_vs_price = [
+        {
+            "car_age": int(row["car_age"]),
+            "avg_price": round(float(row["avg_price"]), 0),
+            "median_price": round(float(row["median_price"]), 0),
+            "count": int(row["count"]),
+        }
+        for _, row in age_stats.iterrows()
+    ]
+
+    # 4. Impact of kilometers driven on price
+    km_bins = [0, 25000, 50000, 75000, 100000, 150000, 200000, 600001]
+    km_labels = ["0-25k", "25-50k", "50-75k", "75-100k", "100-150k", "150-200k", "200k+"]
+    df_km = df_clean.copy()
+    df_km["km_bucket"] = pd.cut(df_km["km_driven"], bins=km_bins, labels=km_labels, right=True)
+    km_stats = (
+        df_km.groupby("km_bucket", observed=False)
+        .agg(
+            avg_price=("selling_price", "mean"),
+            median_price=("selling_price", "median"),
+            count=("selling_price", "count"),
+        )
+        .reindex(km_labels)
+        .reset_index()
+    )
+    km_vs_price = [
+        {
+            "bucket": str(row["km_bucket"]),
+            "avg_price": round(float(row["avg_price"]), 0) if pd.notna(row["avg_price"]) else 0,
+            "median_price": round(float(row["median_price"]), 0) if pd.notna(row["median_price"]) else 0,
+            "count": int(row["count"]) if pd.notna(row["count"]) else 0,
+        }
+        for _, row in km_stats.iterrows()
+    ]
+
+    # 5. Fuel type vs resale price
+    fuel_stats = (
+        df_clean.groupby("fuel")
+        .agg(
+            avg_price=("selling_price", "mean"),
+            median_price=("selling_price", "median"),
+            count=("selling_price", "count"),
+        )
+        .reset_index()
+        .sort_values("count", ascending=False)
+    )
+    fuel_vs_price = [
+        {
+            "fuel": row["fuel"],
+            "avg_price": round(float(row["avg_price"]), 0),
+            "median_price": round(float(row["median_price"]), 0),
+            "count": int(row["count"]),
+        }
+        for _, row in fuel_stats.iterrows()
+    ]
+
+    # 6. Transmission comparison
+    trans_stats = (
+        df_clean.groupby("transmission")
+        .agg(
+            avg_price=("selling_price", "mean"),
+            median_price=("selling_price", "median"),
+            count=("selling_price", "count"),
+        )
+        .reset_index()
+    )
+    transmission_vs_price = [
+        {
+            "transmission": row["transmission"],
+            "avg_price": round(float(row["avg_price"]), 0),
+            "median_price": round(float(row["median_price"]), 0),
+            "count": int(row["count"]),
+        }
+        for _, row in trans_stats.iterrows()
+    ]
+
+    # 7. Ownership comparison
+    owner_order = [
+        "First Owner",
+        "Second Owner",
+        "Third Owner",
+        "Fourth & Above Owner",
+    ]
+    owner_stats = (
+        df_clean.groupby("owner")
+        .agg(
+            avg_price=("selling_price", "mean"),
+            median_price=("selling_price", "median"),
+            count=("selling_price", "count"),
+        )
+        .reindex(owner_order)
+        .reset_index()
+    )
+    owner_vs_price = [
+        {
+            "owner": row["owner"],
+            "avg_price": round(float(row["avg_price"]), 0),
+            "median_price": round(float(row["median_price"]), 0),
+            "count": int(row["count"]),
+        }
+        for _, row in owner_stats.iterrows()
+        if pd.notna(row["count"])
+    ]
+
+    # 8. Brand -> Models catalog & typical specs (for Prediction UI & depreciation baseline)
+    catalog: dict[str, dict[str, Any]] = {}
+    for brand, bgrp in df_clean.groupby("brand"):
+        models_dict: dict[str, Any] = {}
+        for model, mgrp in bgrp.groupby("model"):
+            fuels = sorted(mgrp["fuel"].unique().tolist())
+            transmissions = sorted(mgrp["transmission"].unique().tolist())
+            models_dict[model] = {
+                "count": int(len(mgrp)),
+                "fuels": fuels,
+                "transmissions": transmissions,
+                "min_year": int(mgrp["year"].min()),
+                "max_year": int(mgrp["year"].max()),
+                "median_price": round(float(mgrp["selling_price"].median()), 0),
+                "typical_specs": {
+                    fuel: {
+                        "mileage_kmpl": round(spec_imputer.lookup_spec(brand, model, fuel, "mileage_kmpl"), 1),
+                        "engine_cc": round(spec_imputer.lookup_spec(brand, model, fuel, "engine_cc"), 0),
+                        "max_power_bhp": round(spec_imputer.lookup_spec(brand, model, fuel, "max_power_bhp"), 1),
+                        "seats": int(round(spec_imputer.lookup_spec(brand, model, fuel, "seats"))),
+                    }
+                    for fuel in fuels
+                },
+            }
+        catalog[brand] = {
+            "category": get_brand_category(brand),
+            "count": int(len(bgrp)),
+            "models": dict(sorted(models_dict.items())),
+        }
+
+    # Segment depreciation retention curves (normalized to car_age <= 2 baseline)
+    segment_curves: dict[str, list[dict[str, Any]]] = {}
+    for seg, sgrp in df_clean[df_clean["car_age"] <= 15].groupby("brand_category"):
+        curve = (
+            sgrp.groupby("car_age")["selling_price"]
+            .median()
+            .reset_index()
+            .sort_values("car_age")
+        )
+        base_price = float(curve[curve["car_age"] <= 2]["selling_price"].mean())
+        if not np.isnan(base_price) and base_price > 0:
+            segment_curves[seg] = [
+                {
+                    "car_age": int(r["car_age"]),
+                    "median_price": round(float(r["selling_price"]), 0),
+                    "retention_pct": round(min(100.0, float(r["selling_price"]) / base_price * 100.0), 1),
+                }
+                for _, r in curve.iterrows()
+            ]
+
+    return {
+        "dataset_summary": {
+            "source": "CarDekho Used Car Dataset (car_details_v3.csv)",
+            "reference_year": REFERENCE_YEAR,
+            "total_clean_records": int(len(df_clean)),
+            "unique_brands": int(df_clean["brand"].nunique()),
+            "unique_models": int(df_clean["model"].nunique()),
+            "year_min": int(df_clean["year"].min()),
+            "year_max": int(df_clean["year"].max()),
+            "median_selling_price": round(float(df_clean["selling_price"].median()), 0),
+            "mean_selling_price": round(float(df_clean["selling_price"].mean()), 0),
+            "cleaning_stats": cleaning_stats,
+        },
+        "price_distribution": price_distribution,
+        "brand_avg_price": brand_avg_price,
+        "age_vs_price": age_vs_price,
+        "km_vs_price": km_vs_price,
+        "fuel_vs_price": fuel_vs_price,
+        "transmission_vs_price": transmission_vs_price,
+        "owner_vs_price": owner_vs_price,
+        "feature_importance": feature_importances,
+        "segment_depreciation_curves": segment_curves,
+        "catalog": dict(sorted(catalog.items())),
+    }
+
+
+def train_and_save() -> dict[str, Any]:
+    """Run complete training, evaluation, conformal calibration, and artifact persistence."""
+    print(f"Loading dataset from {DATASET_PATH}...")
+    raw_df = pd.read_csv(DATASET_PATH)
+
+    df_clean, cleaning_stats = clean_raw_dataset(raw_df)
+    df_feat = engineer_features(df_clean, reference_year=REFERENCE_YEAR)
+    print(f"Cleaning complete: {cleaning_stats}")
+
+    target_col = "selling_price"
+    drop_cols = ["name", "selling_price", "mileage", "engine", "max_power", "torque"]
+    X = df_feat.drop(columns=[c for c in drop_cols if c in df_feat.columns])
+    y = df_feat[target_col].to_numpy(dtype=float)
+
+    # Stratified split across price deciles to ensure balanced distribution in train/test
+    price_bins = pd.qcut(y, q=10, labels=False, duplicates="drop")
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.20, random_state=42, stratify=price_bins
+    )
+    print(f"Train shape: {X_train.shape}, Test shape: {X_test.shape}")
+
+    cv = KFold(n_splits=5, shuffle=True, random_state=42)
+    candidates = build_candidate_models()
+    model_results: list[dict[str, Any]] = []
+    fitted_models: dict[str, TransformedTargetRegressor] = {}
+    test_predictions: dict[str, np.ndarray] = {}
+
+    for spec in candidates:
+        name = spec["name"]
+        print(f"\nTraining {name}...")
+        wrapped = wrap_pipeline_regressor(spec["estimator"])
+
+        if spec["param_dist"]:
+            search = RandomizedSearchCV(
+                estimator=wrapped,
+                param_distributions=spec["param_dist"],
+                n_iter=spec["n_iter"],
+                cv=3,
+                scoring="r2",
+                random_state=42,
+                n_jobs=-1,
+            )
+            search.fit(X_train, y_train)
+            best_est = search.best_estimator_
+            best_params = {
+                k.replace("regressor__model__", ""): v for k, v in search.best_params_.items()
+            }
+        else:
+            wrapped.fit(X_train, y_train)
+            best_est = wrapped
+            best_params = {"target_transform": "log1p"}
+
+        cv_scores = cross_val_score(best_est, X_train, y_train, cv=cv, scoring="r2", n_jobs=-1)
+        preds_test = np.maximum(0.0, best_est.predict(X_test))
+        metrics = compute_regression_metrics(y_test, preds_test)
+
+        record = {
+            "name": name,
+            **metrics,
+            "cv_r2_mean": round(float(np.mean(cv_scores)), 4),
+            "cv_r2_std": round(float(np.std(cv_scores)), 4),
+            "best_params": {k: (None if v is None else v) for k, v in best_params.items()},
+        }
+        model_results.append(record)
+        fitted_models[name] = best_est
+        test_predictions[name] = preds_test
+        print(
+            f"  -> Test R2={metrics['r2']:.4f} | MAE=₹{metrics['mae']:,.0f} | "
+            f"RMSE=₹{metrics['rmse']:,.0f} | 5-Fold CV R2={record['cv_r2_mean']:.4f}"
+        )
+
+    # Select best model by Test R2
+    model_results.sort(key=lambda m: (m["r2"], -m["rmse"]), reverse=True)
+    best_model_name = model_results[0]["name"]
+    best_model = fitted_models[best_model_name]
+    best_test_preds = test_predictions[best_model_name]
+    print(f"\nBest Performing Model: {best_model_name} (Test R2={model_results[0]['r2']:.4f})")
+
+    # Calibrate 80% empirical conformal prediction interval via 5-fold out-of-fold predictions on train set
+    oof_preds = np.maximum(
+        1.0, cross_val_predict(best_model, X_train, y_train, cv=cv, n_jobs=-1)
+    )
+    conformal_stats = compute_conformal_log_quantiles(y_train, oof_preds, lower_q=0.10, upper_q=0.90)
+    print(f"Conformal 80% log-residual stats: {conformal_stats}")
+
+    # Permutation feature importance on held-out test set
+    feature_importances = compute_grouped_feature_importance(best_model, X_test, y_test)
+
+    # Prepare sampled Actual vs Predicted & Residual histogram for frontend Performance page
+    sample_idx = np.linspace(0, len(y_test) - 1, num=min(250, len(y_test)), dtype=int)
+    sorted_order = np.argsort(y_test)
+    actual_vs_pred_points = [
+        {
+            "actual": round(float(y_test[sorted_order[i]]), 0),
+            "predicted": round(float(best_test_preds[sorted_order[i]]), 0),
+            "residual": round(float(y_test[sorted_order[i]] - best_test_preds[sorted_order[i]]), 0),
+        }
+        for i in sample_idx
+    ]
+
+    rel_errors_pct = ((y_test - best_test_preds) / np.maximum(y_test, 1.0)) * 100.0
+    clipped_err = np.clip(rel_errors_pct, -60.0, 60.0)
+    hist_counts, hist_edges = np.histogram(clipped_err, bins=24)
+    residual_distribution = [
+        {
+            "bin": f"{hist_edges[i]:+.0f}% to {hist_edges[i+1]:+.0f}%",
+            "midpoint": round(float((hist_edges[i] + hist_edges[i + 1]) / 2.0), 1),
+            "count": int(hist_counts[i]),
+        }
+        for i in range(len(hist_counts))
+    ]
+
+    # Save trained best model pipeline
+    SAVED_MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    model_path = SAVED_MODEL_DIR / "best_model.joblib"
+    joblib.dump(best_model, model_path)
+    print(f"Saved trained model pipeline to {model_path}")
+
+    # Save diagnostic plots
+    save_diagnostic_plots(
+        y_test=y_test,
+        y_pred_best=best_test_preds,
+        best_model_name=best_model_name,
+        model_results=model_results,
+        feature_importances=feature_importances,
+        plots_dir=PLOTS_DIR,
+    )
+
+    # Extract fitted spec imputer from best_model for clean catalog generation
+    fitted_spec_imputer: VehicleSpecImputer = best_model.regressor_.named_steps["preprocessor"].named_steps["spec_imputer"]
+    analytics_summary = build_analytics_summary(
+        df_clean=df_feat,
+        cleaning_stats=cleaning_stats,
+        spec_imputer=fitted_spec_imputer,
+        feature_importances=feature_importances,
+    )
+
+    model_metrics_payload = {
+        "best_model": best_model_name,
+        "train_samples": int(len(X_train)),
+        "test_samples": int(len(X_test)),
+        "conformal_interval": conformal_stats,
+        "models": model_results,
+        "actual_vs_predicted": actual_vs_pred_points,
+        "residual_distribution": residual_distribution,
+        "feature_importance": feature_importances,
+    }
+
+    with open(SAVED_MODEL_DIR / "model_metrics.json", "w", encoding="utf-8") as f:
+        json.dump(model_metrics_payload, f, indent=2)
+
+    with open(SAVED_MODEL_DIR / "analytics_summary.json", "w", encoding="utf-8") as f:
+        json.dump(analytics_summary, f, indent=2)
+
+    print("Saved model_metrics.json and analytics_summary.json successfully.")
+    return model_metrics_payload
+
+
+if __name__ == "__main__":
+    train_and_save()

@@ -1,0 +1,341 @@
+"""Data cleaning, feature engineering, and leak-free scikit-learn preprocessing pipeline."""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+import numpy as np
+import pandas as pd
+from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler, TargetEncoder
+
+REFERENCE_YEAR = 2020
+
+LUXURY_BRANDS = {
+    "Mercedes-Benz",
+    "BMW",
+    "Audi",
+    "Jaguar",
+    "Land Rover",
+    "Volvo",
+    "Lexus",
+}
+
+MID_RANGE_BRANDS = {
+    "Toyota",
+    "Honda",
+    "Skoda",
+    "Volkswagen",
+    "Jeep",
+    "MG",
+    "Kia",
+    "Isuzu",
+    "Mitsubishi",
+}
+
+OWNER_RANK_MAP = {
+    "First Owner": 1,
+    "Second Owner": 2,
+    "Third Owner": 3,
+    "Fourth & Above Owner": 4,
+}
+
+OWNERSHIP_CATEGORY_MAP = {
+    "First Owner": "First",
+    "Second Owner": "Second",
+    "Third Owner": "Third & Above",
+    "Fourth & Above Owner": "Third & Above",
+}
+
+MULTI_WORD_MODELS = {
+    ("Maruti", "Swift", "Dzire"),
+    ("Maruti", "Wagon", "R"),
+    ("Maruti", "Alto", "800"),
+    ("Maruti", "Alto", "K10"),
+    ("Maruti", "Vitara", "Brezza"),
+    ("Maruti", "Grand", "Vitara"),
+    ("Maruti", "Zen", "Estilo"),
+    ("Maruti", "New", "Ertiga"),
+    ("Hyundai", "Grand", "i10"),
+    ("Hyundai", "i20", "Active"),
+    ("Hyundai", "Santro", "Xing"),
+    ("Hyundai", "Santa", "Fe"),
+    ("Hyundai", "Aura", "SX"),
+    ("Toyota", "Corolla", "Altis"),
+    ("Toyota", "Etios", "Liva"),
+    ("Toyota", "Etios", "Cross"),
+    ("Toyota", "Land", "Cruiser"),
+    ("Toyota", "Innova", "Crysta"),
+    ("Tata", "Safari", "Storme"),
+    ("Tata", "Indica", "Vista"),
+    ("Tata", "Indica", "V2"),
+    ("Tata", "Indigo", "eCS"),
+    ("Tata", "Indigo", "CS"),
+    ("Tata", "New", "Safari"),
+    ("Mahindra", "TUV", "300"),
+    ("Mahindra", "KUV", "100"),
+    ("Mahindra", "NuvoSport", "N8"),
+    ("Mahindra", "Bolero", "Pik-Up"),
+    ("Land", "Rover"),
+    ("Range", "Rover"),
+    ("Discovery", "Sport"),
+    ("BMW", "3", "Series"),
+    ("BMW", "5", "Series"),
+    ("BMW", "7", "Series"),
+    ("BMW", "6", "Series"),
+    ("BMW", "1", "Series"),
+    ("Mercedes-Benz", "New", "C-Class"),
+    ("Honda", "City", "i-VTEC"),
+    ("Honda", "Jazz", "Select"),
+}
+
+NUMERIC_FEATURES = [
+    "year",
+    "car_age",
+    "km_driven",
+    "avg_km_per_year",
+    "log_km_driven",
+    "owner_rank",
+    "mileage_kmpl",
+    "engine_cc",
+    "max_power_bhp",
+    "seats",
+]
+
+CATEGORICAL_OHE_FEATURES = [
+    "brand",
+    "brand_category",
+    "fuel",
+    "seller_type",
+    "transmission",
+    "ownership_category",
+]
+
+TARGET_ENCODED_FEATURES = ["model"]
+
+ALL_MODEL_FEATURES = NUMERIC_FEATURES + CATEGORICAL_OHE_FEATURES + TARGET_ENCODED_FEATURES
+
+
+def extract_brand_and_model(full_name: str) -> tuple[str, str]:
+    """Extract normalized brand and model family from raw CarDekho vehicle name."""
+    cleaned = " ".join(str(full_name).strip().split())
+    if not cleaned:
+        return "Unknown", "Unknown"
+
+    if cleaned.startswith("Land Rover "):
+        brand = "Land Rover"
+        rest = cleaned[len("Land Rover "):].split()
+    elif cleaned.startswith("Ashok Leyland "):
+        brand = "Ashok Leyland"
+        rest = cleaned[len("Ashok Leyland "):].split()
+    else:
+        parts = cleaned.split()
+        brand = parts[0]
+        rest = parts[1:]
+
+    if not rest:
+        return brand, brand
+
+    if len(rest) >= 2:
+        if (brand, rest[0], rest[1]) in MULTI_WORD_MODELS or (rest[0], rest[1]) in {
+            ("Range", "Rover"),
+            ("Discovery", "Sport"),
+        }:
+            return brand, f"{rest[0]} {rest[1]}"
+        if rest[0] in {"3", "5", "6", "7", "1"} and rest[1] == "Series":
+            return brand, f"{rest[0]} Series"
+
+    return brand, rest[0]
+
+
+def get_brand_category(brand: str) -> str:
+    """Map automotive brand into an explicit domain market tier without target leakage."""
+    if brand in LUXURY_BRANDS:
+        return "Luxury"
+    if brand in MID_RANGE_BRANDS:
+        return "Mid-Range"
+    return "Budget"
+
+
+def _parse_leading_float(val: Any) -> float:
+    """Parse leading numeric float from unit-annotated strings like '23.4 kmpl' or '1248 CC'."""
+    if val is None or (isinstance(val, float) and np.isnan(val)):
+        return np.nan
+    text = str(val).strip()
+    if not text:
+        return np.nan
+    match = re.search(r"[-+]?\d*\.?\d+", text)
+    if not match:
+        return np.nan
+    num = float(match.group(0))
+    return num if num > 0 else np.nan
+
+
+def clean_raw_dataset(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
+    """Clean raw CarDekho dataset, remove duplicates/outliers, and parse spec columns."""
+    raw_rows = int(len(df))
+    cleaned = df.drop_duplicates().copy()
+    after_dedup = int(len(cleaned))
+
+    # Remove non-retail Test Drive Car entries (only 5 anomalous rows)
+    cleaned = cleaned[cleaned["owner"] != "Test Drive Car"].copy()
+    after_owner_filter = int(len(cleaned))
+
+    # Remove impossible odometer typos (> 600,000 km) and pre-1994 extreme vintage outliers
+    cleaned = cleaned[
+        (cleaned["selling_price"] > 0)
+        & (cleaned["km_driven"] > 0)
+        & (cleaned["km_driven"] <= 600000)
+        & (cleaned["year"] >= 1994)
+        & (cleaned["year"] <= 2024)
+    ].copy()
+    after_outlier_filter = int(len(cleaned))
+
+    brand_model = cleaned["name"].apply(extract_brand_and_model)
+    cleaned["brand"] = brand_model.apply(lambda bm: bm[0])
+    cleaned["model"] = brand_model.apply(lambda bm: bm[1])
+
+    cleaned["mileage_kmpl"] = cleaned["mileage"].apply(_parse_leading_float)
+    cleaned["engine_cc"] = cleaned["engine"].apply(_parse_leading_float)
+    cleaned["max_power_bhp"] = cleaned["max_power"].apply(_parse_leading_float)
+    cleaned["seats"] = pd.to_numeric(cleaned["seats"], errors="coerce")
+    cleaned.loc[cleaned["seats"] <= 0, "seats"] = np.nan
+
+    cleaning_stats = {
+        "raw_rows": raw_rows,
+        "duplicates_removed": raw_rows - after_dedup,
+        "test_drive_removed": after_dedup - after_owner_filter,
+        "outliers_removed": after_owner_filter - after_outlier_filter,
+        "clean_rows": after_outlier_filter,
+        "missing_mileage_imputed": int(cleaned["mileage_kmpl"].isna().sum()),
+        "missing_engine_imputed": int(cleaned["engine_cc"].isna().sum()),
+        "missing_power_imputed": int(cleaned["max_power_bhp"].isna().sum()),
+        "missing_seats_imputed": int(cleaned["seats"].isna().sum()),
+    }
+
+    return cleaned.reset_index(drop=True), cleaning_stats
+
+
+def engineer_features(
+    df: pd.DataFrame, reference_year: int = REFERENCE_YEAR
+) -> pd.DataFrame:
+    """Create deterministic, leak-free domain features from prediction-time inputs."""
+    out = df.copy()
+    out["year"] = pd.to_numeric(out["year"], errors="coerce").astype(int)
+    out["km_driven"] = pd.to_numeric(out["km_driven"], errors="coerce").astype(float)
+
+    out["car_age"] = np.maximum(0, reference_year - out["year"]).astype(float)
+    effective_age = np.maximum(1.0, out["car_age"])
+    out["avg_km_per_year"] = out["km_driven"] / effective_age
+    out["log_km_driven"] = np.log1p(np.maximum(0.0, out["km_driven"]))
+
+    out["owner_rank"] = out["owner"].map(OWNER_RANK_MAP).fillna(1).astype(float)
+    out["ownership_category"] = (
+        out["owner"].map(OWNERSHIP_CATEGORY_MAP).fillna("First")
+    )
+    out["brand_category"] = out["brand"].apply(get_brand_category)
+
+    for col in ("mileage_kmpl", "engine_cc", "max_power_bhp", "seats"):
+        if col not in out.columns:
+            out[col] = np.nan
+        else:
+            out[col] = pd.to_numeric(out[col], errors="coerce")
+
+    return out
+
+
+class VehicleSpecImputer(BaseEstimator, TransformerMixin):
+    """Impute missing vehicle specs hierarchically using training-set medians only."""
+
+    SPEC_COLS = ["mileage_kmpl", "engine_cc", "max_power_bhp", "seats"]
+
+    def fit(self, X: pd.DataFrame, y: Any = None) -> "VehicleSpecImputer":
+        df = X.copy()
+        self.global_medians_: dict[str, float] = {
+            col: float(df[col].median()) if df[col].notna().any() else 0.0
+            for col in self.SPEC_COLS
+        }
+        self.bmf_medians_: dict[tuple[str, str, str], dict[str, float]] = {}
+        self.bm_medians_: dict[tuple[str, str], dict[str, float]] = {}
+        self.brand_medians_: dict[str, dict[str, float]] = {}
+
+        if {"brand", "model", "fuel"}.issubset(df.columns):
+            for key, grp in df.groupby(["brand", "model", "fuel"], dropna=False):
+                self.bmf_medians_[key] = {
+                    c: float(grp[c].median()) for c in self.SPEC_COLS if grp[c].notna().any()
+                }
+        if {"brand", "model"}.issubset(df.columns):
+            for key, grp in df.groupby(["brand", "model"], dropna=False):
+                self.bm_medians_[key] = {
+                    c: float(grp[c].median()) for c in self.SPEC_COLS if grp[c].notna().any()
+                }
+        if "brand" in df.columns:
+            for key, grp in df.groupby("brand", dropna=False):
+                self.brand_medians_[key] = {
+                    c: float(grp[c].median()) for c in self.SPEC_COLS if grp[c].notna().any()
+                }
+        return self
+
+    def lookup_spec(self, brand: str, model: str, fuel: str, col: str) -> float:
+        """Resolve typical vehicle specification via Brand+Model+Fuel -> Brand+Model -> Brand -> Global."""
+        for lookup, key in (
+            (self.bmf_medians_, (brand, model, fuel)),
+            (self.bm_medians_, (brand, model)),
+            (self.brand_medians_, brand),
+        ):
+            entry = lookup.get(key)
+            if entry and col in entry and not np.isnan(entry[col]):
+                return entry[col]
+        return self.global_medians_[col]
+
+    def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        out = X.copy()
+        for col in self.SPEC_COLS:
+            if col not in out.columns:
+                out[col] = np.nan
+            missing_mask = out[col].isna() | (out[col] <= 0)
+            if missing_mask.any():
+                imputed_vals = [
+                    self.lookup_spec(
+                        str(row["brand"]),
+                        str(row["model"]),
+                        str(row["fuel"]),
+                        col,
+                    )
+                    for _, row in out.loc[missing_mask].iterrows()
+                ]
+                out.loc[missing_mask, col] = imputed_vals
+        return out[ALL_MODEL_FEATURES]
+
+
+def build_feature_preprocessor() -> Pipeline:
+    """Create the full preprocessing Pipeline (hierarchical spec imputation + encoding + scaling)."""
+    col_transformer = ColumnTransformer(
+        transformers=[
+            ("num", StandardScaler(), NUMERIC_FEATURES),
+            (
+                "cat_ohe",
+                OneHotEncoder(handle_unknown="ignore", sparse_output=False),
+                CATEGORICAL_OHE_FEATURES,
+            ),
+            (
+                "cat_target",
+                TargetEncoder(
+                    target_type="continuous", smooth="auto", cv=5, random_state=42
+                ),
+                TARGET_ENCODED_FEATURES,
+            ),
+        ],
+        remainder="drop",
+        verbose_feature_names_out=False,
+    )
+
+    return Pipeline(
+        steps=[
+            ("spec_imputer", VehicleSpecImputer()),
+            ("column_transformer", col_transformer),
+        ]
+    )

@@ -1,0 +1,6374 @@
+{
+  "dataset_summary": {
+    "source": "CarDekho Used Car Dataset (car_details_v3.csv)",
+    "reference_year": 2020,
+    "total_clean_records": 6917,
+    "unique_brands": 32,
+    "unique_models": 228,
+    "year_min": 1994,
+    "year_max": 2020,
+    "median_selling_price": 400000.0,
+    "mean_selling_price": 514557.0,
+    "cleaning_stats": {
+      "raw_rows": 8128,
+      "duplicates_removed": 1202,
+      "test_drive_removed": 5,
+      "outliers_removed": 4,
+      "clean_rows": 6917,
+      "missing_mileage_imputed": 221,
+      "missing_engine_imputed": 206,
+      "missing_power_imputed": 207,
+      "missing_seats_imputed": 206
+    }
+  },
+  "price_distribution": [
+    {
+      "range": "0-2L",
+      "count": 1331
+    },
+    {
+      "range": "2-4L",
+      "count": 2137
+    },
+    {
+      "range": "4-6L",
+      "count": 1582
+    },
+    {
+      "range": "6-8L",
+      "count": 971
+    },
+    {
+      "range": "8-10L",
+      "count": 425
+    },
+    {
+      "range": "10-15L",
+      "count": 247
+    },
+    {
+      "range": "15-25L",
+      "count": 144
+    },
+    {
+      "range": "25-50L",
+      "count": 63
+    },
+    {
+      "range": "50L+",
+      "count": 17
+    }
+  ],
+  "brand_avg_price": [
+    {
+      "brand": "Maruti",
+      "avg_price": 387975.0,
+      "median_price": 350000.0,
+      "count": 2164,
+      "category": "Budget"
+    },
+    {
+      "brand": "Hyundai",
+      "avg_price": 450973.0,
+      "median_price": 411500.0,
+      "count": 1266,
+      "category": "Budget"
+    },
+    {
+      "brand": "Mahindra",
+      "avg_price": 617150.0,
+      "median_price": 550000.0,
+      "count": 721,
+      "category": "Budget"
+    },
+    {
+      "brand": "Tata",
+      "avg_price": 344394.0,
+      "median_price": 252999.0,
+      "count": 647,
+      "category": "Budget"
+    },
+    {
+      "brand": "Honda",
+      "avg_price": 569613.0,
+      "median_price": 560000.0,
+      "count": 361,
+      "category": "Mid-Range"
+    },
+    {
+      "brand": "Ford",
+      "avg_price": 504377.0,
+      "median_price": 450000.0,
+      "count": 361,
+      "category": "Budget"
+    },
+    {
+      "brand": "Toyota",
+      "avg_price": 889490.0,
+      "median_price": 700000.0,
+      "count": 357,
+      "category": "Mid-Range"
+    },
+    {
+      "brand": "Chevrolet",
+      "avg_price": 268350.0,
+      "median_price": 220000.0,
+      "count": 216,
+      "category": "Budget"
+    },
+    {
+      "brand": "Renault",
+      "avg_price": 449694.0,
+      "median_price": 395000.0,
+      "count": 206,
+      "category": "Budget"
+    },
+    {
+      "brand": "Volkswagen",
+      "avg_price": 484601.0,
+      "median_price": 420000.0,
+      "count": 173,
+      "category": "Mid-Range"
+    },
+    {
+      "brand": "Nissan",
+      "avg_price": 456616.0,
+      "median_price": 370000.0,
+      "count": 73,
+      "category": "Budget"
+    },
+    {
+      "brand": "Skoda",
+      "avg_price": 591443.0,
+      "median_price": 397500.0,
+      "count": 70,
+      "category": "Mid-Range"
+    },
+    {
+      "brand": "Datsun",
+      "avg_price": 316017.0,
+      "median_price": 300000.0,
+      "count": 57,
+      "category": "Budget"
+    },
+    {
+      "brand": "BMW",
+      "avg_price": 2770638.0,
+      "median_price": 2150000.0,
+      "count": 47,
+      "category": "Luxury"
+    },
+    {
+      "brand": "Mercedes-Benz",
+      "avg_price": 2253348.0,
+      "median_price": 1892000.0,
+      "count": 46,
+      "category": "Luxury"
+    }
+  ],
+  "age_vs_price": [
+    {
+      "car_age": 0,
+      "avg_price": 888349.0,
+      "median_price": 600000.0,
+      "count": 63
+    },
+    {
+      "car_age": 1,
+      "avg_price": 899170.0,
+      "median_price": 690000.0,
+      "count": 342
+    },
+    {
+      "car_age": 2,
+      "avg_price": 866377.0,
+      "median_price": 700000.0,
+      "count": 608
+    },
+    {
+      "car_age": 3,
+      "avg_price": 732420.0,
+      "median_price": 625000.0,
+      "count": 808
+    },
+    {
+      "car_age": 4,
+      "avg_price": 653180.0,
+      "median_price": 550000.0,
+      "count": 693
+    },
+    {
+      "car_age": 5,
+      "avg_price": 589178.0,
+      "median_price": 525000.0,
+      "count": 681
+    },
+    {
+      "car_age": 6,
+      "avg_price": 511859.0,
+      "median_price": 450000.0,
+      "count": 581
+    },
+    {
+      "car_age": 7,
+      "avg_price": 451502.0,
+      "median_price": 387000.0,
+      "count": 562
+    },
+    {
+      "car_age": 8,
+      "avg_price": 351141.0,
+      "median_price": 310000.0,
+      "count": 603
+    },
+    {
+      "car_age": 9,
+      "avg_price": 318336.0,
+      "median_price": 265000.0,
+      "count": 554
+    },
+    {
+      "car_age": 10,
+      "avg_price": 273897.0,
+      "median_price": 220000.0,
+      "count": 380
+    },
+    {
+      "car_age": 11,
+      "avg_price": 227692.0,
+      "median_price": 180000.0,
+      "count": 240
+    },
+    {
+      "car_age": 12,
+      "avg_price": 208398.0,
+      "median_price": 175000.0,
+      "count": 205
+    },
+    {
+      "car_age": 13,
+      "avg_price": 172751.0,
+      "median_price": 140000.0,
+      "count": 175
+    },
+    {
+      "car_age": 14,
+      "avg_price": 164383.0,
+      "median_price": 140000.0,
+      "count": 123
+    },
+    {
+      "car_age": 15,
+      "avg_price": 137994.0,
+      "median_price": 105000.0,
+      "count": 91
+    },
+    {
+      "car_age": 16,
+      "avg_price": 109364.0,
+      "median_price": 90000.0,
+      "count": 60
+    },
+    {
+      "car_age": 17,
+      "avg_price": 97034.0,
+      "median_price": 70000.0,
+      "count": 47
+    },
+    {
+      "car_age": 18,
+      "avg_price": 99154.0,
+      "median_price": 75000.0,
+      "count": 26
+    },
+    {
+      "car_age": 19,
+      "avg_price": 47220.0,
+      "median_price": 45000.0,
+      "count": 9
+    },
+    {
+      "car_age": 20,
+      "avg_price": 90048.0,
+      "median_price": 83000.0,
+      "count": 20
+    }
+  ],
+  "km_vs_price": [
+    {
+      "bucket": "0-25k",
+      "avg_price": 741490.0,
+      "median_price": 575000.0,
+      "count": 1033
+    },
+    {
+      "bucket": "25-50k",
+      "avg_price": 605456.0,
+      "median_price": 480000.0,
+      "count": 1571
+    },
+    {
+      "bucket": "50-75k",
+      "avg_price": 481262.0,
+      "median_price": 400000.0,
+      "count": 1360
+    },
+    {
+      "bucket": "75-100k",
+      "avg_price": 405607.0,
+      "median_price": 342500.0,
+      "count": 1390
+    },
+    {
+      "bucket": "100-150k",
+      "avg_price": 398495.0,
+      "median_price": 325000.0,
+      "count": 1185
+    },
+    {
+      "bucket": "150-200k",
+      "avg_price": 391139.0,
+      "median_price": 320000.0,
+      "count": 258
+    },
+    {
+      "bucket": "200k+",
+      "avg_price": 421850.0,
+      "median_price": 377500.0,
+      "count": 120
+    }
+  ],
+  "fuel_vs_price": [
+    {
+      "fuel": "Diesel",
+      "avg_price": 639666.0,
+      "median_price": 520000.0,
+      "count": 3752
+    },
+    {
+      "fuel": "Petrol",
+      "avg_price": 369393.0,
+      "median_price": 310000.0,
+      "count": 3072
+    },
+    {
+      "fuel": "CNG",
+      "avg_price": 300500.0,
+      "median_price": 320000.0,
+      "count": 56
+    },
+    {
+      "fuel": "LPG",
+      "avg_price": 204351.0,
+      "median_price": 200000.0,
+      "count": 37
+    }
+  ],
+  "transmission_vs_price": [
+    {
+      "transmission": "Automatic",
+      "avg_price": 1283109.0,
+      "median_price": 845000.0,
+      "count": 580
+    },
+    {
+      "transmission": "Manual",
+      "avg_price": 444215.0,
+      "median_price": 385000.0,
+      "count": 6337
+    }
+  ],
+  "owner_vs_price": [
+    {
+      "owner": "First Owner",
+      "avg_price": 615432.0,
+      "median_price": 500000.0,
+      "count": 4241
+    },
+    {
+      "owner": "Second Owner",
+      "avg_price": 385782.0,
+      "median_price": 305000.0,
+      "count": 1972
+    },
+    {
+      "owner": "Third Owner",
+      "avg_price": 281216.0,
+      "median_price": 220000.0,
+      "count": 535
+    },
+    {
+      "owner": "Fourth & Above Owner",
+      "avg_price": 224470.0,
+      "median_price": 170000.0,
+      "count": 169
+    }
+  ],
+  "feature_importance": [
+    {
+      "key": "max_power_bhp",
+      "feature": "Max Power (bhp)",
+      "importance": 0.31007,
+      "importance_pct": 31.7
+    },
+    {
+      "key": "year",
+      "feature": "Manufacturing Year",
+      "importance": 0.26895,
+      "importance_pct": 27.5
+    },
+    {
+      "key": "model",
+      "feature": "Car Model",
+      "importance": 0.15152,
+      "importance_pct": 15.49
+    },
+    {
+      "key": "engine_cc",
+      "feature": "Engine Displacement (CC)",
+      "importance": 0.11292,
+      "importance_pct": 11.55
+    },
+    {
+      "key": "car_age",
+      "feature": "Car Age (Years)",
+      "importance": 0.03252,
+      "importance_pct": 3.33
+    },
+    {
+      "key": "transmission",
+      "feature": "Transmission",
+      "importance": 0.03109,
+      "importance_pct": 3.18
+    },
+    {
+      "key": "brand",
+      "feature": "Car Brand",
+      "importance": 0.0226,
+      "importance_pct": 2.31
+    },
+    {
+      "key": "km_driven",
+      "feature": "Kilometers Driven",
+      "importance": 0.0219,
+      "importance_pct": 2.24
+    },
+    {
+      "key": "fuel",
+      "feature": "Fuel Type",
+      "importance": 0.01541,
+      "importance_pct": 1.58
+    },
+    {
+      "key": "owner_rank",
+      "feature": "Previous Owners",
+      "importance": 0.00653,
+      "importance_pct": 0.67
+    },
+    {
+      "key": "avg_km_per_year",
+      "feature": "Avg. Km / Year",
+      "importance": 0.00289,
+      "importance_pct": 0.3
+    },
+    {
+      "key": "seats",
+      "feature": "Seating Capacity",
+      "importance": 0.00163,
+      "importance_pct": 0.17
+    }
+  ],
+  "segment_depreciation_curves": {
+    "Budget": [
+      {
+        "car_age": 0,
+        "median_price": 550000.0,
+        "retention_pct": 87.4
+      },
+      {
+        "car_age": 1,
+        "median_price": 668500.0,
+        "retention_pct": 100.0
+      },
+      {
+        "car_age": 2,
+        "median_price": 670000.0,
+        "retention_pct": 100.0
+      },
+      {
+        "car_age": 3,
+        "median_price": 600000.0,
+        "retention_pct": 95.3
+      },
+      {
+        "car_age": 4,
+        "median_price": 509999.0,
+        "retention_pct": 81.0
+      },
+      {
+        "car_age": 5,
+        "median_price": 500000.0,
+        "retention_pct": 79.4
+      },
+      {
+        "car_age": 6,
+        "median_price": 430000.0,
+        "retention_pct": 68.3
+      },
+      {
+        "car_age": 7,
+        "median_price": 360000.0,
+        "retention_pct": 57.2
+      },
+      {
+        "car_age": 8,
+        "median_price": 300000.0,
+        "retention_pct": 47.7
+      },
+      {
+        "car_age": 9,
+        "median_price": 240000.0,
+        "retention_pct": 38.1
+      },
+      {
+        "car_age": 10,
+        "median_price": 200000.0,
+        "retention_pct": 31.8
+      },
+      {
+        "car_age": 11,
+        "median_price": 170000.0,
+        "retention_pct": 27.0
+      },
+      {
+        "car_age": 12,
+        "median_price": 155000.0,
+        "retention_pct": 24.6
+      },
+      {
+        "car_age": 13,
+        "median_price": 125000.0,
+        "retention_pct": 19.9
+      },
+      {
+        "car_age": 14,
+        "median_price": 122500.0,
+        "retention_pct": 19.5
+      },
+      {
+        "car_age": 15,
+        "median_price": 98000.0,
+        "retention_pct": 15.6
+      }
+    ],
+    "Luxury": [
+      {
+        "car_age": 0,
+        "median_price": 7200000.0,
+        "retention_pct": 100.0
+      },
+      {
+        "car_age": 1,
+        "median_price": 5300000.0,
+        "retention_pct": 97.6
+      },
+      {
+        "car_age": 2,
+        "median_price": 3790000.0,
+        "retention_pct": 69.8
+      },
+      {
+        "car_age": 3,
+        "median_price": 2705500.0,
+        "retention_pct": 49.8
+      },
+      {
+        "car_age": 4,
+        "median_price": 2500000.0,
+        "retention_pct": 46.0
+      },
+      {
+        "car_age": 5,
+        "median_price": 2550000.0,
+        "retention_pct": 47.0
+      },
+      {
+        "car_age": 6,
+        "median_price": 1850000.0,
+        "retention_pct": 34.1
+      },
+      {
+        "car_age": 7,
+        "median_price": 1750000.0,
+        "retention_pct": 32.2
+      },
+      {
+        "car_age": 8,
+        "median_price": 1300000.0,
+        "retention_pct": 23.9
+      },
+      {
+        "car_age": 9,
+        "median_price": 1350000.0,
+        "retention_pct": 24.9
+      },
+      {
+        "car_age": 10,
+        "median_price": 1100000.0,
+        "retention_pct": 20.3
+      },
+      {
+        "car_age": 11,
+        "median_price": 1000000.0,
+        "retention_pct": 18.4
+      },
+      {
+        "car_age": 12,
+        "median_price": 830000.0,
+        "retention_pct": 15.3
+      },
+      {
+        "car_age": 13,
+        "median_price": 490000.0,
+        "retention_pct": 9.0
+      },
+      {
+        "car_age": 14,
+        "median_price": 650000.0,
+        "retention_pct": 12.0
+      },
+      {
+        "car_age": 15,
+        "median_price": 800000.0,
+        "retention_pct": 14.7
+      }
+    ],
+    "Mid-Range": [
+      {
+        "car_age": 0,
+        "median_price": 1730000.0,
+        "retention_pct": 100.0
+      },
+      {
+        "car_age": 1,
+        "median_price": 800000.0,
+        "retention_pct": 70.0
+      },
+      {
+        "car_age": 2,
+        "median_price": 900000.0,
+        "retention_pct": 78.7
+      },
+      {
+        "car_age": 3,
+        "median_price": 855000.0,
+        "retention_pct": 74.8
+      },
+      {
+        "car_age": 4,
+        "median_price": 700000.0,
+        "retention_pct": 61.2
+      },
+      {
+        "car_age": 5,
+        "median_price": 627500.0,
+        "retention_pct": 54.9
+      },
+      {
+        "car_age": 6,
+        "median_price": 575000.0,
+        "retention_pct": 50.3
+      },
+      {
+        "car_age": 7,
+        "median_price": 450000.0,
+        "retention_pct": 39.4
+      },
+      {
+        "car_age": 8,
+        "median_price": 400000.0,
+        "retention_pct": 35.0
+      },
+      {
+        "car_age": 9,
+        "median_price": 350000.0,
+        "retention_pct": 30.6
+      },
+      {
+        "car_age": 10,
+        "median_price": 409999.0,
+        "retention_pct": 35.9
+      },
+      {
+        "car_age": 11,
+        "median_price": 350000.0,
+        "retention_pct": 30.6
+      },
+      {
+        "car_age": 12,
+        "median_price": 250000.0,
+        "retention_pct": 21.9
+      },
+      {
+        "car_age": 13,
+        "median_price": 270000.0,
+        "retention_pct": 23.6
+      },
+      {
+        "car_age": 14,
+        "median_price": 172500.0,
+        "retention_pct": 15.1
+      },
+      {
+        "car_age": 15,
+        "median_price": 250000.0,
+        "retention_pct": 21.9
+      }
+    ]
+  },
+  "catalog": {
+    "Ambassador": {
+      "category": "Budget",
+      "count": 4,
+      "models": {
+        "CLASSIC": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2000,
+          "max_year": 2000,
+          "median_price": 75000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 12.8,
+              "engine_cc": 1489.0,
+              "max_power_bhp": 35.5,
+              "seats": 5
+            }
+          }
+        },
+        "Classic": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 1994,
+          "max_year": 1994,
+          "median_price": 99000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 12.8,
+              "engine_cc": 1995.0,
+              "max_power_bhp": 52.0,
+              "seats": 5
+            }
+          }
+        },
+        "Grand": {
+          "count": 2,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2008,
+          "max_year": 2008,
+          "median_price": 161000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.2,
+              "engine_cc": 1995.0,
+              "max_power_bhp": 52.0,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Ashok Leyland": {
+      "category": "Budget",
+      "count": 1,
+      "models": {
+        "Stile": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2013,
+          "max_year": 2013,
+          "median_price": 300000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 19.5,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 81.8,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Audi": {
+      "category": "Luxury",
+      "count": 30,
+      "models": {
+        "A3": {
+          "count": 3,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2017,
+          "max_year": 2018,
+          "median_price": 2600000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 20.4,
+              "engine_cc": 1968.0,
+              "max_power_bhp": 143.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 16.6,
+              "engine_cc": 1798.0,
+              "max_power_bhp": 177.5,
+              "seats": 5
+            }
+          }
+        },
+        "A4": {
+          "count": 8,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2010,
+          "max_year": 2018,
+          "median_price": 1675000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 18.2,
+              "engine_cc": 1968.0,
+              "max_power_bhp": 187.7,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 12.3,
+              "engine_cc": 1781.0,
+              "max_power_bhp": 163.2,
+              "seats": 5
+            }
+          }
+        },
+        "A6": {
+          "count": 4,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2013,
+          "max_year": 2014,
+          "median_price": 1875000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.7,
+              "engine_cc": 1968.0,
+              "max_power_bhp": 174.3,
+              "seats": 5
+            }
+          }
+        },
+        "Q3": {
+          "count": 5,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2014,
+          "max_year": 2018,
+          "median_price": 2375000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 15.7,
+              "engine_cc": 1968.0,
+              "max_power_bhp": 174.3,
+              "seats": 5
+            }
+          }
+        },
+        "Q5": {
+          "count": 4,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2011,
+          "max_year": 2018,
+          "median_price": 2275000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.2,
+              "engine_cc": 2468.0,
+              "max_power_bhp": 214.7,
+              "seats": 5
+            }
+          }
+        },
+        "Q7": {
+          "count": 6,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2009,
+          "max_year": 2015,
+          "median_price": 1800000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 12.1,
+              "engine_cc": 2967.0,
+              "max_power_bhp": 241.4,
+              "seats": 7
+            }
+          }
+        }
+      }
+    },
+    "BMW": {
+      "category": "Luxury",
+      "count": 47,
+      "models": {
+        "3 Series": {
+          "count": 14,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2007,
+          "max_year": 2017,
+          "median_price": 1400000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 18.9,
+              "engine_cc": 1995.0,
+              "max_power_bhp": 184.0,
+              "seats": 5
+            }
+          }
+        },
+        "5 Series": {
+          "count": 12,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2008,
+          "max_year": 2019,
+          "median_price": 2450000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 18.5,
+              "engine_cc": 1995.0,
+              "max_power_bhp": 187.7,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 18.5,
+              "engine_cc": 1995.0,
+              "max_power_bhp": 187.7,
+              "seats": 5
+            }
+          }
+        },
+        "6 Series": {
+          "count": 4,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2018,
+          "max_year": 2018,
+          "median_price": 5915000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.1,
+              "engine_cc": 2993.0,
+              "max_power_bhp": 261.4,
+              "seats": 4
+            }
+          }
+        },
+        "7 Series": {
+          "count": 2,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2007,
+          "max_year": 2010,
+          "median_price": 1375000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.1,
+              "engine_cc": 1995.0,
+              "max_power_bhp": 190.0,
+              "seats": 5
+            }
+          }
+        },
+        "X1": {
+          "count": 7,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2011,
+          "max_year": 2018,
+          "median_price": 2150000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 19.6,
+              "engine_cc": 1998.0,
+              "max_power_bhp": 190.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 15.7,
+              "engine_cc": 1998.0,
+              "max_power_bhp": 189.0,
+              "seats": 5
+            }
+          }
+        },
+        "X3": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2012,
+          "max_year": 2012,
+          "median_price": 1800000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 16.1,
+              "engine_cc": 1995.0,
+              "max_power_bhp": 184.0,
+              "seats": 5
+            }
+          }
+        },
+        "X4": {
+          "count": 4,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2019,
+          "max_year": 2019,
+          "median_price": 5650000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 16.8,
+              "engine_cc": 1995.0,
+              "max_power_bhp": 190.0,
+              "seats": 5
+            }
+          }
+        },
+        "X5": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2008,
+          "max_year": 2008,
+          "median_price": 830000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 11.0,
+              "engine_cc": 2993.0,
+              "max_power_bhp": 235.0,
+              "seats": 5
+            }
+          }
+        },
+        "X6": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2013,
+          "max_year": 2013,
+          "median_price": 3750000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 11.2,
+              "engine_cc": 2993.0,
+              "max_power_bhp": 241.0,
+              "seats": 4
+            }
+          }
+        },
+        "X7": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2020,
+          "max_year": 2020,
+          "median_price": 7200000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.4,
+              "engine_cc": 2993.0,
+              "max_power_bhp": 265.0,
+              "seats": 7
+            }
+          }
+        }
+      }
+    },
+    "Chevrolet": {
+      "category": "Budget",
+      "count": 216,
+      "models": {
+        "Aveo": {
+          "count": 8,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2007,
+          "max_year": 2011,
+          "median_price": 113500.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 14.7,
+              "engine_cc": 1150.0,
+              "max_power_bhp": 76.0,
+              "seats": 5
+            }
+          }
+        },
+        "Beat": {
+          "count": 61,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2010,
+          "max_year": 2017,
+          "median_price": 170000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 25.4,
+              "engine_cc": 936.0,
+              "max_power_bhp": 57.6,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 18.6,
+              "engine_cc": 1199.0,
+              "max_power_bhp": 79.4,
+              "seats": 5
+            }
+          }
+        },
+        "Captiva": {
+          "count": 5,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2008,
+          "max_year": 2013,
+          "median_price": 500000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 11.5,
+              "engine_cc": 1991.0,
+              "max_power_bhp": 147.9,
+              "seats": 7
+            }
+          }
+        },
+        "Cruze": {
+          "count": 14,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2010,
+          "max_year": 2016,
+          "median_price": 385000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 18.2,
+              "engine_cc": 1991.0,
+              "max_power_bhp": 147.9,
+              "seats": 5
+            }
+          }
+        },
+        "Enjoy": {
+          "count": 23,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2013,
+          "max_year": 2017,
+          "median_price": 370000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 18.2,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 73.8,
+              "seats": 7
+            },
+            "Petrol": {
+              "mileage_kmpl": 13.7,
+              "engine_cc": 1399.0,
+              "max_power_bhp": 98.8,
+              "seats": 7
+            }
+          }
+        },
+        "Optra": {
+          "count": 12,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2006,
+          "max_year": 2012,
+          "median_price": 261000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 16.5,
+              "engine_cc": 1991.0,
+              "max_power_bhp": 123.7,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 12.9,
+              "engine_cc": 1598.0,
+              "max_power_bhp": 102.5,
+              "seats": 5
+            }
+          }
+        },
+        "Sail": {
+          "count": 26,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2013,
+          "max_year": 2016,
+          "median_price": 300000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 22.1,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 76.9,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 18.2,
+              "engine_cc": 1199.0,
+              "max_power_bhp": 82.4,
+              "seats": 5
+            }
+          }
+        },
+        "Spark": {
+          "count": 42,
+          "fuels": [
+            "LPG",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2007,
+          "max_year": 2016,
+          "median_price": 130000.0,
+          "typical_specs": {
+            "LPG": {
+              "mileage_kmpl": 14.6,
+              "engine_cc": 995.0,
+              "max_power_bhp": 60.1,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 18.0,
+              "engine_cc": 995.0,
+              "max_power_bhp": 62.0,
+              "seats": 5
+            }
+          }
+        },
+        "Tavera": {
+          "count": 24,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2005,
+          "max_year": 2016,
+          "median_price": 444000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.6,
+              "engine_cc": 2499.0,
+              "max_power_bhp": 72.4,
+              "seats": 9
+            }
+          }
+        },
+        "Trailblazer": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2016,
+          "max_year": 2016,
+          "median_price": 1295000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 18.2,
+              "engine_cc": 1199.0,
+              "max_power_bhp": 73.8,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Daewoo": {
+      "category": "Budget",
+      "count": 3,
+      "models": {
+        "Matiz": {
+          "count": 3,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2000,
+          "max_year": 2001,
+          "median_price": 86000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 18.5,
+              "engine_cc": 796.0,
+              "max_power_bhp": 53.0,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Datsun": {
+      "category": "Budget",
+      "count": 57,
+      "models": {
+        "GO": {
+          "count": 34,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2014,
+          "max_year": 2020,
+          "median_price": 329500.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 20.6,
+              "engine_cc": 1198.0,
+              "max_power_bhp": 67.0,
+              "seats": 6
+            }
+          }
+        },
+        "RediGO": {
+          "count": 23,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2016,
+          "max_year": 2020,
+          "median_price": 278000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 22.7,
+              "engine_cc": 999.0,
+              "max_power_bhp": 67.0,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Fiat": {
+      "category": "Budget",
+      "count": 44,
+      "models": {
+        "Avventura": {
+          "count": 5,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2015,
+          "max_year": 2016,
+          "median_price": 450000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 20.5,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 91.7,
+              "seats": 5
+            }
+          }
+        },
+        "Grande": {
+          "count": 17,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2009,
+          "max_year": 2015,
+          "median_price": 300000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 20.3,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 75.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 20.3,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 75.0,
+              "seats": 5
+            }
+          }
+        },
+        "Linea": {
+          "count": 13,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2010,
+          "max_year": 2015,
+          "median_price": 275000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 20.4,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 91.7,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 16.0,
+              "engine_cc": 1368.0,
+              "max_power_bhp": 90.0,
+              "seats": 5
+            }
+          }
+        },
+        "Palio": {
+          "count": 2,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2003,
+          "max_year": 2006,
+          "median_price": 75000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 20.3,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 90.0,
+              "seats": 5
+            }
+          }
+        },
+        "Punto": {
+          "count": 7,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2009,
+          "max_year": 2016,
+          "median_price": 190000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 15.7,
+              "engine_cc": 1172.0,
+              "max_power_bhp": 67.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 15.7,
+              "engine_cc": 1172.0,
+              "max_power_bhp": 67.0,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Force": {
+      "category": "Budget",
+      "count": 4,
+      "models": {
+        "Gurkha": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2018,
+          "max_year": 2018,
+          "median_price": 910000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.0,
+              "engine_cc": 2596.0,
+              "max_power_bhp": 80.8,
+              "seats": 5
+            }
+          }
+        },
+        "One": {
+          "count": 3,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2014,
+          "max_year": 2018,
+          "median_price": 850000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.0,
+              "engine_cc": 2200.0,
+              "max_power_bhp": 139.0,
+              "seats": 7
+            }
+          }
+        }
+      }
+    },
+    "Ford": {
+      "category": "Budget",
+      "count": 361,
+      "models": {
+        "Aspire": {
+          "count": 8,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2016,
+          "max_year": 2019,
+          "median_price": 647500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 26.1,
+              "engine_cc": 1498.0,
+              "max_power_bhp": 99.2,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 19.4,
+              "engine_cc": 1194.0,
+              "max_power_bhp": 94.9,
+              "seats": 5
+            }
+          }
+        },
+        "Classic": {
+          "count": 8,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2013,
+          "max_year": 2014,
+          "median_price": 340000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 19.7,
+              "engine_cc": 1399.0,
+              "max_power_bhp": 67.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 14.1,
+              "engine_cc": 1596.0,
+              "max_power_bhp": 99.6,
+              "seats": 5
+            }
+          }
+        },
+        "EcoSport": {
+          "count": 74,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2013,
+          "max_year": 2019,
+          "median_price": 805000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 23.0,
+              "engine_cc": 1498.0,
+              "max_power_bhp": 99.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 17.0,
+              "engine_cc": 1497.0,
+              "max_power_bhp": 121.3,
+              "seats": 5
+            }
+          }
+        },
+        "Ecosport": {
+          "count": 19,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2013,
+          "max_year": 2019,
+          "median_price": 599000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 22.2,
+              "engine_cc": 1498.0,
+              "max_power_bhp": 94.4,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 16.2,
+              "engine_cc": 1496.0,
+              "max_power_bhp": 120.7,
+              "seats": 5
+            }
+          }
+        },
+        "Endeavour": {
+          "count": 18,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2004,
+          "max_year": 2018,
+          "median_price": 962500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 12.6,
+              "engine_cc": 2499.0,
+              "max_power_bhp": 153.9,
+              "seats": 7
+            }
+          }
+        },
+        "Fiesta": {
+          "count": 56,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2005,
+          "max_year": 2015,
+          "median_price": 250000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.8,
+              "engine_cc": 1399.0,
+              "max_power_bhp": 68.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 16.0,
+              "engine_cc": 1492.0,
+              "max_power_bhp": 83.8,
+              "seats": 5
+            }
+          }
+        },
+        "Figo": {
+          "count": 152,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2010,
+          "max_year": 2019,
+          "median_price": 300000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 20.0,
+              "engine_cc": 1399.0,
+              "max_power_bhp": 68.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 18.2,
+              "engine_cc": 1196.0,
+              "max_power_bhp": 86.8,
+              "seats": 5
+            }
+          }
+        },
+        "Freestyle": {
+          "count": 13,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2018,
+          "max_year": 2020,
+          "median_price": 700000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 23.8,
+              "engine_cc": 1499.0,
+              "max_power_bhp": 98.6,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 19.0,
+              "engine_cc": 1194.0,
+              "max_power_bhp": 94.7,
+              "seats": 5
+            }
+          }
+        },
+        "Fusion": {
+          "count": 3,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2008,
+          "max_year": 2009,
+          "median_price": 150000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.7,
+              "engine_cc": 1399.0,
+              "max_power_bhp": 68.0,
+              "seats": 5
+            }
+          }
+        },
+        "Ikon": {
+          "count": 10,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2003,
+          "max_year": 2009,
+          "median_price": 135000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.8,
+              "engine_cc": 1399.0,
+              "max_power_bhp": 68.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 14.2,
+              "engine_cc": 1597.0,
+              "max_power_bhp": 92.0,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Honda": {
+      "category": "Mid-Range",
+      "count": 361,
+      "models": {
+        "Accord": {
+          "count": 7,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2004,
+          "max_year": 2013,
+          "median_price": 300000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 11.9,
+              "engine_cc": 2354.0,
+              "max_power_bhp": 177.6,
+              "seats": 5
+            }
+          }
+        },
+        "Amaze": {
+          "count": 62,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2013,
+          "max_year": 2019,
+          "median_price": 500000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 25.8,
+              "engine_cc": 1498.0,
+              "max_power_bhp": 98.6,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 17.9,
+              "engine_cc": 1198.0,
+              "max_power_bhp": 86.7,
+              "seats": 5
+            }
+          }
+        },
+        "BR-V": {
+          "count": 5,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2016,
+          "max_year": 2017,
+          "median_price": 840000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 21.9,
+              "engine_cc": 1498.0,
+              "max_power_bhp": 98.6,
+              "seats": 7
+            },
+            "Petrol": {
+              "mileage_kmpl": 15.4,
+              "engine_cc": 1497.0,
+              "max_power_bhp": 117.3,
+              "seats": 7
+            }
+          }
+        },
+        "BRV": {
+          "count": 7,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2016,
+          "max_year": 2019,
+          "median_price": 940000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 21.9,
+              "engine_cc": 1498.0,
+              "max_power_bhp": 98.6,
+              "seats": 7
+            },
+            "Petrol": {
+              "mileage_kmpl": 15.4,
+              "engine_cc": 1497.0,
+              "max_power_bhp": 117.3,
+              "seats": 7
+            }
+          }
+        },
+        "Brio": {
+          "count": 21,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2012,
+          "max_year": 2017,
+          "median_price": 335000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 19.4,
+              "engine_cc": 1198.0,
+              "max_power_bhp": 86.8,
+              "seats": 5
+            }
+          }
+        },
+        "CR-V": {
+          "count": 11,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2004,
+          "max_year": 2017,
+          "median_price": 500000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 11.1,
+              "engine_cc": 2354.0,
+              "max_power_bhp": 158.8,
+              "seats": 5
+            }
+          }
+        },
+        "City": {
+          "count": 156,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2002,
+          "max_year": 2019,
+          "median_price": 560000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 25.6,
+              "engine_cc": 1498.0,
+              "max_power_bhp": 98.6,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 17.4,
+              "engine_cc": 1497.0,
+              "max_power_bhp": 117.3,
+              "seats": 5
+            }
+          }
+        },
+        "City i-VTEC": {
+          "count": 12,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2010,
+          "max_year": 2019,
+          "median_price": 987500.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 17.4,
+              "engine_cc": 1497.0,
+              "max_power_bhp": 117.6,
+              "seats": 5
+            }
+          }
+        },
+        "Civic": {
+          "count": 14,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2006,
+          "max_year": 2020,
+          "median_price": 250000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.5,
+              "engine_cc": 1799.0,
+              "max_power_bhp": 130.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 13.5,
+              "engine_cc": 1799.0,
+              "max_power_bhp": 130.0,
+              "seats": 5
+            }
+          }
+        },
+        "Jazz": {
+          "count": 33,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2011,
+          "max_year": 2019,
+          "median_price": 600000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 27.3,
+              "engine_cc": 1498.0,
+              "max_power_bhp": 98.6,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 18.7,
+              "engine_cc": 1199.0,
+              "max_power_bhp": 88.7,
+              "seats": 5
+            }
+          }
+        },
+        "Jazz Select": {
+          "count": 1,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2011,
+          "max_year": 2011,
+          "median_price": 350000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 16.0,
+              "engine_cc": 1198.0,
+              "max_power_bhp": 90.0,
+              "seats": 5
+            }
+          }
+        },
+        "Mobilio": {
+          "count": 11,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2014,
+          "max_year": 2017,
+          "median_price": 600000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 24.2,
+              "engine_cc": 1498.0,
+              "max_power_bhp": 98.6,
+              "seats": 7
+            },
+            "Petrol": {
+              "mileage_kmpl": 17.3,
+              "engine_cc": 1497.0,
+              "max_power_bhp": 117.3,
+              "seats": 7
+            }
+          }
+        },
+        "WR-V": {
+          "count": 21,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2017,
+          "max_year": 2019,
+          "median_price": 819999.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 25.5,
+              "engine_cc": 1498.0,
+              "max_power_bhp": 98.6,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 17.5,
+              "engine_cc": 1199.0,
+              "max_power_bhp": 88.7,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Hyundai": {
+      "category": "Budget",
+      "count": 1266,
+      "models": {
+        "Accent": {
+          "count": 32,
+          "fuels": [
+            "CNG",
+            "Diesel",
+            "LPG",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2002,
+          "max_year": 2013,
+          "median_price": 120000.0,
+          "typical_specs": {
+            "CNG": {
+              "mileage_kmpl": 13.2,
+              "engine_cc": 1495.0,
+              "max_power_bhp": 93.7,
+              "seats": 5
+            },
+            "Diesel": {
+              "mileage_kmpl": 13.1,
+              "engine_cc": 1493.0,
+              "max_power_bhp": 82.0,
+              "seats": 5
+            },
+            "LPG": {
+              "mileage_kmpl": 13.2,
+              "engine_cc": 1495.0,
+              "max_power_bhp": 93.7,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 13.2,
+              "engine_cc": 1495.0,
+              "max_power_bhp": 94.0,
+              "seats": 5
+            }
+          }
+        },
+        "Creta": {
+          "count": 74,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2015,
+          "max_year": 2020,
+          "median_price": 1000000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 19.7,
+              "engine_cc": 1582.0,
+              "max_power_bhp": 126.2,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 15.3,
+              "engine_cc": 1591.0,
+              "max_power_bhp": 121.3,
+              "seats": 5
+            }
+          }
+        },
+        "EON": {
+          "count": 123,
+          "fuels": [
+            "LPG",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2011,
+          "max_year": 2018,
+          "median_price": 250000.0,
+          "typical_specs": {
+            "LPG": {
+              "mileage_kmpl": 21.1,
+              "engine_cc": 814.0,
+              "max_power_bhp": 55.2,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 21.1,
+              "engine_cc": 814.0,
+              "max_power_bhp": 55.2,
+              "seats": 5
+            }
+          }
+        },
+        "Elantra": {
+          "count": 13,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2006,
+          "max_year": 2016,
+          "median_price": 615000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 22.7,
+              "engine_cc": 1582.0,
+              "max_power_bhp": 126.2,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 16.3,
+              "engine_cc": 1797.0,
+              "max_power_bhp": 147.5,
+              "seats": 5
+            }
+          }
+        },
+        "Elite": {
+          "count": 31,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2014,
+          "max_year": 2020,
+          "median_price": 700000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 22.5,
+              "engine_cc": 1396.0,
+              "max_power_bhp": 88.8,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 18.6,
+              "engine_cc": 1197.0,
+              "max_power_bhp": 81.9,
+              "seats": 5
+            }
+          }
+        },
+        "Getz": {
+          "count": 13,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2005,
+          "max_year": 2009,
+          "median_price": 110000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.1,
+              "engine_cc": 1493.0,
+              "max_power_bhp": 110.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 15.3,
+              "engine_cc": 1341.0,
+              "max_power_bhp": 83.0,
+              "seats": 5
+            }
+          }
+        },
+        "Grand i10": {
+          "count": 151,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2013,
+          "max_year": 2020,
+          "median_price": 470000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 24.0,
+              "engine_cc": 1120.0,
+              "max_power_bhp": 70.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 18.9,
+              "engine_cc": 1197.0,
+              "max_power_bhp": 81.9,
+              "seats": 5
+            }
+          }
+        },
+        "Santa Fe": {
+          "count": 5,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2011,
+          "max_year": 2014,
+          "median_price": 1050000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.2,
+              "engine_cc": 2199.0,
+              "max_power_bhp": 194.3,
+              "seats": 7
+            }
+          }
+        },
+        "Santro": {
+          "count": 41,
+          "fuels": [
+            "CNG",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 1999,
+          "max_year": 2020,
+          "median_price": 195000.0,
+          "typical_specs": {
+            "CNG": {
+              "mileage_kmpl": 20.3,
+              "engine_cc": 1086.0,
+              "max_power_bhp": 68.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 20.3,
+              "engine_cc": 1086.0,
+              "max_power_bhp": 68.0,
+              "seats": 5
+            }
+          }
+        },
+        "Santro Xing": {
+          "count": 84,
+          "fuels": [
+            "CNG",
+            "LPG",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2003,
+          "max_year": 2015,
+          "median_price": 147500.0,
+          "typical_specs": {
+            "CNG": {
+              "mileage_kmpl": 11.9,
+              "engine_cc": 1086.0,
+              "max_power_bhp": 62.1,
+              "seats": 5
+            },
+            "LPG": {
+              "mileage_kmpl": 13.4,
+              "engine_cc": 1086.0,
+              "max_power_bhp": 62.1,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 17.9,
+              "engine_cc": 1086.0,
+              "max_power_bhp": 62.1,
+              "seats": 5
+            }
+          }
+        },
+        "Sonata": {
+          "count": 6,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2008,
+          "max_year": 2012,
+          "median_price": 500000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 11.8,
+              "engine_cc": 1991.0,
+              "max_power_bhp": 150.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 13.4,
+              "engine_cc": 2359.0,
+              "max_power_bhp": 198.2,
+              "seats": 5
+            }
+          }
+        },
+        "Tucson": {
+          "count": 2,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2006,
+          "max_year": 2016,
+          "median_price": 1116000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 14.5,
+              "engine_cc": 1993.0,
+              "max_power_bhp": 147.5,
+              "seats": 6
+            }
+          }
+        },
+        "Venue": {
+          "count": 2,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2019,
+          "max_year": 2019,
+          "median_price": 1137500.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 18.1,
+              "engine_cc": 998.0,
+              "max_power_bhp": 118.3,
+              "seats": 5
+            }
+          }
+        },
+        "Verna": {
+          "count": 180,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2006,
+          "max_year": 2019,
+          "median_price": 470000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 22.3,
+              "engine_cc": 1582.0,
+              "max_power_bhp": 126.3,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 17.0,
+              "engine_cc": 1591.0,
+              "max_power_bhp": 121.3,
+              "seats": 5
+            }
+          }
+        },
+        "Xcent": {
+          "count": 75,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2014,
+          "max_year": 2020,
+          "median_price": 500000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 24.4,
+              "engine_cc": 1120.0,
+              "max_power_bhp": 71.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 19.1,
+              "engine_cc": 1197.0,
+              "max_power_bhp": 81.9,
+              "seats": 5
+            }
+          }
+        },
+        "i10": {
+          "count": 132,
+          "fuels": [
+            "LPG",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2007,
+          "max_year": 2017,
+          "median_price": 229999.0,
+          "typical_specs": {
+            "LPG": {
+              "mileage_kmpl": 19.2,
+              "engine_cc": 1086.0,
+              "max_power_bhp": 68.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 20.4,
+              "engine_cc": 1197.0,
+              "max_power_bhp": 78.9,
+              "seats": 5
+            }
+          }
+        },
+        "i20": {
+          "count": 265,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2009,
+          "max_year": 2019,
+          "median_price": 500000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 22.5,
+              "engine_cc": 1396.0,
+              "max_power_bhp": 88.7,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 18.6,
+              "engine_cc": 1197.0,
+              "max_power_bhp": 81.8,
+              "seats": 5
+            }
+          }
+        },
+        "i20 Active": {
+          "count": 37,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2015,
+          "max_year": 2019,
+          "median_price": 620000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 21.2,
+              "engine_cc": 1396.0,
+              "max_power_bhp": 88.7,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 17.2,
+              "engine_cc": 1197.0,
+              "max_power_bhp": 81.9,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Isuzu": {
+      "category": "Mid-Range",
+      "count": 4,
+      "models": {
+        "D-Max": {
+          "count": 2,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2017,
+          "max_year": 2019,
+          "median_price": 1575000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 12.4,
+              "engine_cc": 2249.0,
+              "max_power_bhp": 140.9,
+              "seats": 5
+            }
+          }
+        },
+        "MU": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2016,
+          "max_year": 2016,
+          "median_price": 1160000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 12.1,
+              "engine_cc": 2999.0,
+              "max_power_bhp": 161.0,
+              "seats": 7
+            }
+          }
+        },
+        "MUX": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2019,
+          "max_year": 2019,
+          "median_price": 2700000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 12.4,
+              "engine_cc": 2499.0,
+              "max_power_bhp": 147.9,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Jaguar": {
+      "category": "Luxury",
+      "count": 8,
+      "models": {
+        "XE": {
+          "count": 2,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2017,
+          "max_year": 2017,
+          "median_price": 2668000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.6,
+              "engine_cc": 1999.0,
+              "max_power_bhp": 177.0,
+              "seats": 5
+            }
+          }
+        },
+        "XF": {
+          "count": 6,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2013,
+          "max_year": 2017,
+          "median_price": 2750000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 14.7,
+              "engine_cc": 2993.0,
+              "max_power_bhp": 270.9,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Jeep": {
+      "category": "Mid-Range",
+      "count": 22,
+      "models": {
+        "Compass": {
+          "count": 21,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2017,
+          "max_year": 2019,
+          "median_price": 1650000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.1,
+              "engine_cc": 1956.0,
+              "max_power_bhp": 170.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 16.0,
+              "engine_cc": 1368.0,
+              "max_power_bhp": 160.0,
+              "seats": 5
+            }
+          }
+        },
+        "Wrangler": {
+          "count": 1,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2017,
+          "max_year": 2017,
+          "median_price": 4100000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 9.5,
+              "engine_cc": 3604.0,
+              "max_power_bhp": 280.0,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Kia": {
+      "category": "Mid-Range",
+      "count": 3,
+      "models": {
+        "Seltos": {
+          "count": 3,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2019,
+          "max_year": 2020,
+          "median_price": 1575000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 20.8,
+              "engine_cc": 1493.0,
+              "max_power_bhp": 113.4,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Land Rover": {
+      "category": "Luxury",
+      "count": 3,
+      "models": {
+        "Discovery Sport": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2019,
+          "max_year": 2019,
+          "median_price": 4500000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 12.7,
+              "engine_cc": 2179.0,
+              "max_power_bhp": 151.3,
+              "seats": 5
+            }
+          }
+        },
+        "Freelander": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2013,
+          "max_year": 2013,
+          "median_price": 1650000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 12.7,
+              "engine_cc": 2179.0,
+              "max_power_bhp": 115.0,
+              "seats": 5
+            }
+          }
+        },
+        "Range Rover": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2013,
+          "max_year": 2013,
+          "median_price": 2000000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 12.7,
+              "engine_cc": 2179.0,
+              "max_power_bhp": 187.7,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Lexus": {
+      "category": "Luxury",
+      "count": 1,
+      "models": {
+        "ES": {
+          "count": 1,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2019,
+          "max_year": 2019,
+          "median_price": 5150000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 19.5,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 81.8,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "MG": {
+      "category": "Mid-Range",
+      "count": 3,
+      "models": {
+        "Hector": {
+          "count": 3,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2019,
+          "max_year": 2020,
+          "median_price": 1750000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 14.0,
+              "engine_cc": 1451.0,
+              "max_power_bhp": 141.0,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Mahindra": {
+      "category": "Budget",
+      "count": 721,
+      "models": {
+        "Bolero": {
+          "count": 185,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2003,
+          "max_year": 2019,
+          "median_price": 480000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 16.0,
+              "engine_cc": 2523.0,
+              "max_power_bhp": 63.0,
+              "seats": 7
+            }
+          }
+        },
+        "Bolero Pik-Up": {
+          "count": 2,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2019,
+          "max_year": 2020,
+          "median_price": 700500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 16.0,
+              "engine_cc": 2523.0,
+              "max_power_bhp": 70.0,
+              "seats": 2
+            }
+          }
+        },
+        "Ingenio": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2017,
+          "max_year": 2017,
+          "median_price": 600000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 16.0,
+              "engine_cc": 2179.0,
+              "max_power_bhp": 100.0,
+              "seats": 7
+            }
+          }
+        },
+        "Jeep": {
+          "count": 6,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 1994,
+          "max_year": 2005,
+          "median_price": 161500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 16.0,
+              "engine_cc": 2179.0,
+              "max_power_bhp": 100.0,
+              "seats": 7
+            }
+          }
+        },
+        "KUV 100": {
+          "count": 44,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2016,
+          "max_year": 2020,
+          "median_price": 400000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 25.3,
+              "engine_cc": 1198.0,
+              "max_power_bhp": 77.0,
+              "seats": 6
+            },
+            "Petrol": {
+              "mileage_kmpl": 18.1,
+              "engine_cc": 1198.0,
+              "max_power_bhp": 82.0,
+              "seats": 6
+            }
+          }
+        },
+        "Logan": {
+          "count": 3,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2010,
+          "max_year": 2011,
+          "median_price": 200000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 19.2,
+              "engine_cc": 1461.0,
+              "max_power_bhp": 65.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 15.7,
+              "engine_cc": 1390.0,
+              "max_power_bhp": 75.0,
+              "seats": 5
+            }
+          }
+        },
+        "Marazzo": {
+          "count": 10,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2018,
+          "max_year": 2019,
+          "median_price": 1137500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.3,
+              "engine_cc": 1497.0,
+              "max_power_bhp": 121.0,
+              "seats": 7
+            }
+          }
+        },
+        "Marshal": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2000,
+          "max_year": 2000,
+          "median_price": 150000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 16.0,
+              "engine_cc": 2179.0,
+              "max_power_bhp": 100.0,
+              "seats": 7
+            }
+          }
+        },
+        "NuvoSport N8": {
+          "count": 4,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2016,
+          "max_year": 2017,
+          "median_price": 650000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.4,
+              "engine_cc": 1493.0,
+              "max_power_bhp": 100.0,
+              "seats": 7
+            }
+          }
+        },
+        "Quanto": {
+          "count": 8,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2012,
+          "max_year": 2016,
+          "median_price": 300000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.2,
+              "engine_cc": 1493.0,
+              "max_power_bhp": 100.0,
+              "seats": 7
+            }
+          }
+        },
+        "Renault": {
+          "count": 6,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2007,
+          "max_year": 2009,
+          "median_price": 162500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 19.2,
+              "engine_cc": 1461.0,
+              "max_power_bhp": 65.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 19.2,
+              "engine_cc": 1461.0,
+              "max_power_bhp": 65.0,
+              "seats": 5
+            }
+          }
+        },
+        "Scorpio": {
+          "count": 160,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2003,
+          "max_year": 2020,
+          "median_price": 550000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 12.7,
+              "engine_cc": 2179.0,
+              "max_power_bhp": 120.0,
+              "seats": 7
+            }
+          }
+        },
+        "Ssangyong": {
+          "count": 4,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2013,
+          "max_year": 2013,
+          "median_price": 875000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 11.2,
+              "engine_cc": 2696.0,
+              "max_power_bhp": 184.0,
+              "seats": 7
+            }
+          }
+        },
+        "Supro": {
+          "count": 2,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2018,
+          "max_year": 2018,
+          "median_price": 450000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 23.5,
+              "engine_cc": 909.0,
+              "max_power_bhp": 45.0,
+              "seats": 8
+            }
+          }
+        },
+        "TUV 300": {
+          "count": 52,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2015,
+          "max_year": 2019,
+          "median_price": 700000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 18.5,
+              "engine_cc": 1493.0,
+              "max_power_bhp": 100.0,
+              "seats": 7
+            }
+          }
+        },
+        "Thar": {
+          "count": 22,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2013,
+          "max_year": 2019,
+          "median_price": 777500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 16.6,
+              "engine_cc": 2498.0,
+              "max_power_bhp": 105.0,
+              "seats": 6
+            }
+          }
+        },
+        "Verito": {
+          "count": 23,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2011,
+          "max_year": 2018,
+          "median_price": 250000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 21.0,
+              "engine_cc": 1461.0,
+              "max_power_bhp": 65.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 13.9,
+              "engine_cc": 1494.0,
+              "max_power_bhp": 80.5,
+              "seats": 5
+            }
+          }
+        },
+        "XUV300": {
+          "count": 8,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2019,
+          "max_year": 2019,
+          "median_price": 1111000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 20.0,
+              "engine_cc": 1497.0,
+              "max_power_bhp": 115.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 17.0,
+              "engine_cc": 1197.0,
+              "max_power_bhp": 110.0,
+              "seats": 5
+            }
+          }
+        },
+        "XUV500": {
+          "count": 130,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2011,
+          "max_year": 2020,
+          "median_price": 900000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 15.1,
+              "engine_cc": 2179.0,
+              "max_power_bhp": 140.0,
+              "seats": 7
+            }
+          }
+        },
+        "Xylo": {
+          "count": 50,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2009,
+          "max_year": 2018,
+          "median_price": 300000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 14.0,
+              "engine_cc": 2489.0,
+              "max_power_bhp": 112.0,
+              "seats": 8
+            }
+          }
+        }
+      }
+    },
+    "Maruti": {
+      "category": "Budget",
+      "count": 2164,
+      "models": {
+        "800": {
+          "count": 89,
+          "fuels": [
+            "LPG",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 1994,
+          "max_year": 2013,
+          "median_price": 55000.0,
+          "typical_specs": {
+            "LPG": {
+              "mileage_kmpl": 16.6,
+              "engine_cc": 796.0,
+              "max_power_bhp": 35.5,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 16.1,
+              "engine_cc": 796.0,
+              "max_power_bhp": 37.0,
+              "seats": 4
+            }
+          }
+        },
+        "A-Star": {
+          "count": 17,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2009,
+          "max_year": 2014,
+          "median_price": 200000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 19.0,
+              "engine_cc": 998.0,
+              "max_power_bhp": 66.1,
+              "seats": 5
+            }
+          }
+        },
+        "Alto": {
+          "count": 160,
+          "fuels": [
+            "CNG",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2000,
+          "max_year": 2014,
+          "median_price": 130000.0,
+          "typical_specs": {
+            "CNG": {
+              "mileage_kmpl": 26.8,
+              "engine_cc": 796.0,
+              "max_power_bhp": 38.4,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 19.7,
+              "engine_cc": 796.0,
+              "max_power_bhp": 46.3,
+              "seats": 5
+            }
+          }
+        },
+        "Alto 800": {
+          "count": 133,
+          "fuels": [
+            "CNG",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2012,
+          "max_year": 2020,
+          "median_price": 267000.0,
+          "typical_specs": {
+            "CNG": {
+              "mileage_kmpl": 31.9,
+              "engine_cc": 796.0,
+              "max_power_bhp": 43.8,
+              "seats": 4
+            },
+            "Petrol": {
+              "mileage_kmpl": 22.7,
+              "engine_cc": 796.0,
+              "max_power_bhp": 47.3,
+              "seats": 5
+            }
+          }
+        },
+        "Alto K10": {
+          "count": 102,
+          "fuels": [
+            "CNG",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2010,
+          "max_year": 2020,
+          "median_price": 260000.0,
+          "typical_specs": {
+            "CNG": {
+              "mileage_kmpl": 32.3,
+              "engine_cc": 998.0,
+              "max_power_bhp": 58.3,
+              "seats": 4
+            },
+            "Petrol": {
+              "mileage_kmpl": 23.9,
+              "engine_cc": 998.0,
+              "max_power_bhp": 67.0,
+              "seats": 5
+            }
+          }
+        },
+        "Baleno": {
+          "count": 79,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2005,
+          "max_year": 2020,
+          "median_price": 635000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 27.4,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 74.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 21.4,
+              "engine_cc": 1197.0,
+              "max_power_bhp": 83.1,
+              "seats": 5
+            }
+          }
+        },
+        "Celerio": {
+          "count": 59,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2014,
+          "max_year": 2020,
+          "median_price": 400000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 27.6,
+              "engine_cc": 793.0,
+              "max_power_bhp": 47.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 23.1,
+              "engine_cc": 998.0,
+              "max_power_bhp": 67.0,
+              "seats": 5
+            }
+          }
+        },
+        "Ciaz": {
+          "count": 57,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2014,
+          "max_year": 2019,
+          "median_price": 715000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 28.1,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 88.5,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 20.7,
+              "engine_cc": 1373.0,
+              "max_power_bhp": 91.1,
+              "seats": 5
+            }
+          }
+        },
+        "Dzire": {
+          "count": 3,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2020,
+          "max_year": 2020,
+          "median_price": 580000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 23.3,
+              "engine_cc": 1197.0,
+              "max_power_bhp": 88.5,
+              "seats": 5
+            }
+          }
+        },
+        "Eeco": {
+          "count": 53,
+          "fuels": [
+            "CNG",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2010,
+          "max_year": 2020,
+          "median_price": 350000.0,
+          "typical_specs": {
+            "CNG": {
+              "mileage_kmpl": 21.9,
+              "engine_cc": 1196.0,
+              "max_power_bhp": 61.7,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 15.4,
+              "engine_cc": 1196.0,
+              "max_power_bhp": 73.0,
+              "seats": 5
+            }
+          }
+        },
+        "Ertiga": {
+          "count": 136,
+          "fuels": [
+            "CNG",
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2012,
+          "max_year": 2019,
+          "median_price": 650000.0,
+          "typical_specs": {
+            "CNG": {
+              "mileage_kmpl": 22.8,
+              "engine_cc": 1373.0,
+              "max_power_bhp": 80.9,
+              "seats": 7
+            },
+            "Diesel": {
+              "mileage_kmpl": 20.8,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 88.8,
+              "seats": 7
+            },
+            "Petrol": {
+              "mileage_kmpl": 16.0,
+              "engine_cc": 1373.0,
+              "max_power_bhp": 93.7,
+              "seats": 7
+            }
+          }
+        },
+        "Esteem": {
+          "count": 11,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 1997,
+          "max_year": 2008,
+          "median_price": 75000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 15.9,
+              "engine_cc": 1527.0,
+              "max_power_bhp": 57.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 15.9,
+              "engine_cc": 1298.0,
+              "max_power_bhp": 85.0,
+              "seats": 5
+            }
+          }
+        },
+        "Estilo": {
+          "count": 5,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2008,
+          "max_year": 2010,
+          "median_price": 160000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 21.0,
+              "engine_cc": 1197.0,
+              "max_power_bhp": 73.9,
+              "seats": 5
+            }
+          }
+        },
+        "Gypsy": {
+          "count": 5,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 1997,
+          "max_year": 2019,
+          "median_price": 350000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 12.0,
+              "engine_cc": 1298.0,
+              "max_power_bhp": 80.0,
+              "seats": 8
+            }
+          }
+        },
+        "Ignis": {
+          "count": 19,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2017,
+          "max_year": 2020,
+          "median_price": 525000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 26.8,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 74.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 20.9,
+              "engine_cc": 1197.0,
+              "max_power_bhp": 81.8,
+              "seats": 5
+            }
+          }
+        },
+        "Omni": {
+          "count": 48,
+          "fuels": [
+            "CNG",
+            "LPG",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 1998,
+          "max_year": 2018,
+          "median_price": 157500.0,
+          "typical_specs": {
+            "CNG": {
+              "mileage_kmpl": 16.8,
+              "engine_cc": 796.0,
+              "max_power_bhp": 34.2,
+              "seats": 8
+            },
+            "LPG": {
+              "mileage_kmpl": 10.9,
+              "engine_cc": 796.0,
+              "max_power_bhp": 32.8,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 16.8,
+              "engine_cc": 796.0,
+              "max_power_bhp": 34.2,
+              "seats": 8
+            }
+          }
+        },
+        "Ritz": {
+          "count": 77,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2009,
+          "max_year": 2016,
+          "median_price": 275000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 23.2,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 73.9,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 18.5,
+              "engine_cc": 1197.0,
+              "max_power_bhp": 85.8,
+              "seats": 5
+            }
+          }
+        },
+        "S-Cross": {
+          "count": 16,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2016,
+          "max_year": 2019,
+          "median_price": 940000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 25.1,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 88.5,
+              "seats": 5
+            }
+          }
+        },
+        "S-Presso": {
+          "count": 1,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2019,
+          "max_year": 2019,
+          "median_price": 475000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 21.7,
+              "engine_cc": 998.0,
+              "max_power_bhp": 67.0,
+              "seats": 5
+            }
+          }
+        },
+        "SX4": {
+          "count": 42,
+          "fuels": [
+            "CNG",
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2007,
+          "max_year": 2017,
+          "median_price": 305000.0,
+          "typical_specs": {
+            "CNG": {
+              "mileage_kmpl": 21.4,
+              "engine_cc": 1586.0,
+              "max_power_bhp": 103.3,
+              "seats": 5
+            },
+            "Diesel": {
+              "mileage_kmpl": 23.6,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 88.5,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 15.0,
+              "engine_cc": 1586.0,
+              "max_power_bhp": 103.3,
+              "seats": 5
+            }
+          }
+        },
+        "Swift": {
+          "count": 323,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2005,
+          "max_year": 2020,
+          "median_price": 430000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 22.9,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 74.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 20.4,
+              "engine_cc": 1197.0,
+              "max_power_bhp": 81.8,
+              "seats": 5
+            }
+          }
+        },
+        "Swift Dzire": {
+          "count": 347,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2008,
+          "max_year": 2020,
+          "median_price": 500000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 23.4,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 74.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 19.1,
+              "engine_cc": 1197.0,
+              "max_power_bhp": 85.8,
+              "seats": 5
+            }
+          }
+        },
+        "Vitara Brezza": {
+          "count": 74,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2016,
+          "max_year": 2020,
+          "median_price": 800000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 24.3,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 88.5,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 18.8,
+              "engine_cc": 1462.0,
+              "max_power_bhp": 103.3,
+              "seats": 5
+            }
+          }
+        },
+        "Wagon R": {
+          "count": 245,
+          "fuels": [
+            "CNG",
+            "LPG",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2002,
+          "max_year": 2020,
+          "median_price": 265000.0,
+          "typical_specs": {
+            "CNG": {
+              "mileage_kmpl": 26.6,
+              "engine_cc": 998.0,
+              "max_power_bhp": 58.2,
+              "seats": 5
+            },
+            "LPG": {
+              "mileage_kmpl": 26.2,
+              "engine_cc": 998.0,
+              "max_power_bhp": 58.2,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 18.9,
+              "engine_cc": 998.0,
+              "max_power_bhp": 67.0,
+              "seats": 5
+            }
+          }
+        },
+        "XL6": {
+          "count": 2,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2019,
+          "max_year": 2019,
+          "median_price": 1020000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 19.0,
+              "engine_cc": 1462.0,
+              "max_power_bhp": 103.2,
+              "seats": 6
+            }
+          }
+        },
+        "Zen": {
+          "count": 29,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 1997,
+          "max_year": 2006,
+          "median_price": 70000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 20.8,
+              "engine_cc": 1527.0,
+              "max_power_bhp": 58.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 17.3,
+              "engine_cc": 993.0,
+              "max_power_bhp": 60.0,
+              "seats": 5
+            }
+          }
+        },
+        "Zen Estilo": {
+          "count": 32,
+          "fuels": [
+            "CNG",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2007,
+          "max_year": 2014,
+          "median_price": 167500.0,
+          "typical_specs": {
+            "CNG": {
+              "mileage_kmpl": 26.3,
+              "engine_cc": 998.0,
+              "max_power_bhp": 67.1,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 18.2,
+              "engine_cc": 998.0,
+              "max_power_bhp": 67.1,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Mercedes-Benz": {
+      "category": "Luxury",
+      "count": 46,
+      "models": {
+        "B": {
+          "count": 4,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2014,
+          "max_year": 2016,
+          "median_price": 1654500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 19.7,
+              "engine_cc": 2143.0,
+              "max_power_bhp": 134.1,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 11.9,
+              "engine_cc": 1595.0,
+              "max_power_bhp": 120.7,
+              "seats": 5
+            }
+          }
+        },
+        "CLA": {
+          "count": 1,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2018,
+          "max_year": 2018,
+          "median_price": 2550000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 15.0,
+              "engine_cc": 1991.0,
+              "max_power_bhp": 183.0,
+              "seats": 5
+            }
+          }
+        },
+        "E-Class": {
+          "count": 12,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2005,
+          "max_year": 2019,
+          "median_price": 1725000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.0,
+              "engine_cc": 2143.0,
+              "max_power_bhp": 202.1,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 10.9,
+              "engine_cc": 2497.0,
+              "max_power_bhp": 204.0,
+              "seats": 5
+            }
+          }
+        },
+        "GL-Class": {
+          "count": 4,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2014,
+          "max_year": 2018,
+          "median_price": 4345000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 14.6,
+              "engine_cc": 2565.0,
+              "max_power_bhp": 212.4,
+              "seats": 6
+            }
+          }
+        },
+        "GLA": {
+          "count": 5,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2016,
+          "max_year": 2017,
+          "median_price": 2100000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.9,
+              "engine_cc": 2143.0,
+              "max_power_bhp": 136.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 17.9,
+              "engine_cc": 2143.0,
+              "max_power_bhp": 136.0,
+              "seats": 5
+            }
+          }
+        },
+        "GLC": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2017,
+          "max_year": 2017,
+          "median_price": 3300000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 14.8,
+              "engine_cc": 1950.0,
+              "max_power_bhp": 194.0,
+              "seats": 5
+            }
+          }
+        },
+        "M-Class": {
+          "count": 4,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2011,
+          "max_year": 2015,
+          "median_price": 2587500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 11.7,
+              "engine_cc": 2987.0,
+              "max_power_bhp": 254.8,
+              "seats": 5
+            }
+          }
+        },
+        "New C-Class": {
+          "count": 13,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2006,
+          "max_year": 2018,
+          "median_price": 1350000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 14.8,
+              "engine_cc": 2143.0,
+              "max_power_bhp": 170.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 11.7,
+              "engine_cc": 1796.0,
+              "max_power_bhp": 181.0,
+              "seats": 5
+            }
+          }
+        },
+        "S-Class": {
+          "count": 2,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2017,
+          "max_year": 2017,
+          "median_price": 5925000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.5,
+              "engine_cc": 2987.0,
+              "max_power_bhp": 268.4,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Mitsubishi": {
+      "category": "Mid-Range",
+      "count": 11,
+      "models": {
+        "Lancer": {
+          "count": 5,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 1999,
+          "max_year": 2008,
+          "median_price": 155000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 14.8,
+              "engine_cc": 1998.0,
+              "max_power_bhp": 68.0,
+              "seats": 5
+            }
+          }
+        },
+        "Pajero": {
+          "count": 6,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2011,
+          "max_year": 2016,
+          "median_price": 1170000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.5,
+              "engine_cc": 2477.0,
+              "max_power_bhp": 175.6,
+              "seats": 7
+            }
+          }
+        }
+      }
+    },
+    "Nissan": {
+      "category": "Budget",
+      "count": 73,
+      "models": {
+        "Kicks": {
+          "count": 3,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2019,
+          "max_year": 2019,
+          "median_price": 950000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 20.4,
+              "engine_cc": 1461.0,
+              "max_power_bhp": 108.5,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 14.2,
+              "engine_cc": 1498.0,
+              "max_power_bhp": 104.5,
+              "seats": 5
+            }
+          }
+        },
+        "Micra": {
+          "count": 24,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2011,
+          "max_year": 2017,
+          "median_price": 300000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 23.1,
+              "engine_cc": 1461.0,
+              "max_power_bhp": 63.1,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 19.3,
+              "engine_cc": 1198.0,
+              "max_power_bhp": 75.0,
+              "seats": 5
+            }
+          }
+        },
+        "Sunny": {
+          "count": 23,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2011,
+          "max_year": 2018,
+          "median_price": 350000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 21.6,
+              "engine_cc": 1461.0,
+              "max_power_bhp": 84.8,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 16.9,
+              "engine_cc": 1498.0,
+              "max_power_bhp": 97.7,
+              "seats": 5
+            }
+          }
+        },
+        "Teana": {
+          "count": 1,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2014,
+          "max_year": 2014,
+          "median_price": 600000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 11.1,
+              "engine_cc": 2496.0,
+              "max_power_bhp": 179.5,
+              "seats": 5
+            }
+          }
+        },
+        "Terrano": {
+          "count": 22,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2013,
+          "max_year": 2018,
+          "median_price": 567500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 20.4,
+              "engine_cc": 1461.0,
+              "max_power_bhp": 83.8,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 20.4,
+              "engine_cc": 1461.0,
+              "max_power_bhp": 83.8,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Opel": {
+      "category": "Budget",
+      "count": 1,
+      "models": {
+        "Astra": {
+          "count": 1,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 1998,
+          "max_year": 1998,
+          "median_price": 68000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 13.1,
+              "engine_cc": 1598.0,
+              "max_power_bhp": 77.0,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Peugeot": {
+      "category": "Budget",
+      "count": 1,
+      "models": {
+        "309": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 1997,
+          "max_year": 1997,
+          "median_price": 57000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 19.5,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 81.8,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Renault": {
+      "category": "Budget",
+      "count": 206,
+      "models": {
+        "Captur": {
+          "count": 2,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2017,
+          "max_year": 2018,
+          "median_price": 1082500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 23.0,
+              "engine_cc": 999.0,
+              "max_power_bhp": 67.0,
+              "seats": 5
+            }
+          }
+        },
+        "Duster": {
+          "count": 71,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2012,
+          "max_year": 2018,
+          "median_price": 545000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 19.6,
+              "engine_cc": 1461.0,
+              "max_power_bhp": 108.5,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 15.0,
+              "engine_cc": 1498.0,
+              "max_power_bhp": 104.5,
+              "seats": 5
+            }
+          }
+        },
+        "Fluence": {
+          "count": 5,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2011,
+          "max_year": 2013,
+          "median_price": 570000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 21.8,
+              "engine_cc": 1461.0,
+              "max_power_bhp": 78.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 13.4,
+              "engine_cc": 1997.0,
+              "max_power_bhp": 135.1,
+              "seats": 5
+            }
+          }
+        },
+        "KWID": {
+          "count": 99,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2015,
+          "max_year": 2019,
+          "median_price": 315000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 25.2,
+              "engine_cc": 799.0,
+              "max_power_bhp": 53.3,
+              "seats": 5
+            }
+          }
+        },
+        "Koleos": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2013,
+          "max_year": 2013,
+          "median_price": 1000000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.7,
+              "engine_cc": 1995.0,
+              "max_power_bhp": 148.0,
+              "seats": 5
+            }
+          }
+        },
+        "Lodgy": {
+          "count": 11,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2015,
+          "max_year": 2018,
+          "median_price": 690000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 21.0,
+              "engine_cc": 1461.0,
+              "max_power_bhp": 83.8,
+              "seats": 8
+            }
+          }
+        },
+        "Pulse": {
+          "count": 8,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2012,
+          "max_year": 2017,
+          "median_price": 277500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 23.1,
+              "engine_cc": 1461.0,
+              "max_power_bhp": 63.1,
+              "seats": 5
+            }
+          }
+        },
+        "Scala": {
+          "count": 3,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2013,
+          "max_year": 2015,
+          "median_price": 434999.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 21.6,
+              "engine_cc": 1461.0,
+              "max_power_bhp": 84.8,
+              "seats": 5
+            }
+          }
+        },
+        "Triber": {
+          "count": 6,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2019,
+          "max_year": 2019,
+          "median_price": 662500.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 20.0,
+              "engine_cc": 999.0,
+              "max_power_bhp": 72.0,
+              "seats": 7
+            }
+          }
+        }
+      }
+    },
+    "Skoda": {
+      "category": "Mid-Range",
+      "count": 70,
+      "models": {
+        "Fabia": {
+          "count": 11,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2008,
+          "max_year": 2013,
+          "median_price": 220000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 20.9,
+              "engine_cc": 1199.0,
+              "max_power_bhp": 75.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 16.2,
+              "engine_cc": 1198.0,
+              "max_power_bhp": 74.5,
+              "seats": 5
+            }
+          }
+        },
+        "Kodiaq": {
+          "count": 2,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2018,
+          "max_year": 2018,
+          "median_price": 3025500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 16.2,
+              "engine_cc": 1968.0,
+              "max_power_bhp": 148.0,
+              "seats": 7
+            }
+          }
+        },
+        "Laura": {
+          "count": 3,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2008,
+          "max_year": 2011,
+          "median_price": 250000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.5,
+              "engine_cc": 1896.0,
+              "max_power_bhp": 106.0,
+              "seats": 5
+            }
+          }
+        },
+        "Octavia": {
+          "count": 15,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2003,
+          "max_year": 2019,
+          "median_price": 275000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 18.7,
+              "engine_cc": 1896.0,
+              "max_power_bhp": 78.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 18.7,
+              "engine_cc": 1896.0,
+              "max_power_bhp": 78.0,
+              "seats": 5
+            }
+          }
+        },
+        "Rapid": {
+          "count": 34,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2011,
+          "max_year": 2019,
+          "median_price": 555000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 21.1,
+              "engine_cc": 1498.0,
+              "max_power_bhp": 103.5,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 15.0,
+              "engine_cc": 1598.0,
+              "max_power_bhp": 103.5,
+              "seats": 5
+            }
+          }
+        },
+        "Superb": {
+          "count": 4,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2010,
+          "max_year": 2018,
+          "median_price": 550000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.2,
+              "engine_cc": 1968.0,
+              "max_power_bhp": 138.1,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 14.2,
+              "engine_cc": 1798.0,
+              "max_power_bhp": 167.6,
+              "seats": 5
+            }
+          }
+        },
+        "Yeti": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2011,
+          "max_year": 2011,
+          "median_price": 600000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.7,
+              "engine_cc": 1968.0,
+              "max_power_bhp": 138.1,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Tata": {
+      "category": "Budget",
+      "count": 647,
+      "models": {
+        "Aria": {
+          "count": 7,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2011,
+          "max_year": 2014,
+          "median_price": 500000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 15.1,
+              "engine_cc": 2179.0,
+              "max_power_bhp": 147.9,
+              "seats": 7
+            }
+          }
+        },
+        "Bolt": {
+          "count": 8,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2015,
+          "max_year": 2019,
+          "median_price": 425000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 22.9,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 74.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 17.6,
+              "engine_cc": 1193.0,
+              "max_power_bhp": 88.7,
+              "seats": 5
+            }
+          }
+        },
+        "Estate": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 1999,
+          "max_year": 1999,
+          "median_price": 78000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 19.0,
+              "engine_cc": 1396.0,
+              "max_power_bhp": 75.0,
+              "seats": 5
+            }
+          }
+        },
+        "Harrier": {
+          "count": 4,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2019,
+          "max_year": 2020,
+          "median_price": 1650000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.0,
+              "engine_cc": 1956.0,
+              "max_power_bhp": 138.1,
+              "seats": 5
+            }
+          }
+        },
+        "Hexa": {
+          "count": 18,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2017,
+          "max_year": 2019,
+          "median_price": 1288500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.6,
+              "engine_cc": 2179.0,
+              "max_power_bhp": 153.9,
+              "seats": 7
+            }
+          }
+        },
+        "Indica": {
+          "count": 11,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2003,
+          "max_year": 2009,
+          "median_price": 78000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 15.3,
+              "engine_cc": 1193.0,
+              "max_power_bhp": 65.3,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 15.3,
+              "engine_cc": 1193.0,
+              "max_power_bhp": 65.3,
+              "seats": 5
+            }
+          }
+        },
+        "Indica V2": {
+          "count": 58,
+          "fuels": [
+            "CNG",
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2004,
+          "max_year": 2018,
+          "median_price": 90000.0,
+          "typical_specs": {
+            "CNG": {
+              "mileage_kmpl": 17.2,
+              "engine_cc": 1396.0,
+              "max_power_bhp": 62.0,
+              "seats": 5
+            },
+            "Diesel": {
+              "mileage_kmpl": 17.9,
+              "engine_cc": 1396.0,
+              "max_power_bhp": 62.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 16.1,
+              "engine_cc": 1193.0,
+              "max_power_bhp": 64.8,
+              "seats": 5
+            }
+          }
+        },
+        "Indica Vista": {
+          "count": 81,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2009,
+          "max_year": 2015,
+          "median_price": 180000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 19.1,
+              "engine_cc": 1405.0,
+              "max_power_bhp": 71.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 16.5,
+              "engine_cc": 1172.0,
+              "max_power_bhp": 65.0,
+              "seats": 5
+            }
+          }
+        },
+        "Indigo": {
+          "count": 42,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2004,
+          "max_year": 2013,
+          "median_price": 145000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.0,
+              "engine_cc": 1405.0,
+              "max_power_bhp": 70.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 12.8,
+              "engine_cc": 1396.0,
+              "max_power_bhp": 85.0,
+              "seats": 5
+            }
+          }
+        },
+        "Indigo CS": {
+          "count": 60,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2008,
+          "max_year": 2017,
+          "median_price": 200000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 19.1,
+              "engine_cc": 1396.0,
+              "max_power_bhp": 69.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 15.6,
+              "engine_cc": 1193.0,
+              "max_power_bhp": 64.1,
+              "seats": 5
+            }
+          }
+        },
+        "Indigo eCS": {
+          "count": 14,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2010,
+          "max_year": 2013,
+          "median_price": 217500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 23.0,
+              "engine_cc": 1396.0,
+              "max_power_bhp": 69.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 15.6,
+              "engine_cc": 1193.0,
+              "max_power_bhp": 64.1,
+              "seats": 5
+            }
+          }
+        },
+        "Manza": {
+          "count": 44,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2009,
+          "max_year": 2013,
+          "median_price": 217500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 21.0,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 88.8,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 15.0,
+              "engine_cc": 1368.0,
+              "max_power_bhp": 90.0,
+              "seats": 5
+            }
+          }
+        },
+        "Nano": {
+          "count": 25,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2009,
+          "max_year": 2018,
+          "median_price": 70000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 25.4,
+              "engine_cc": 624.0,
+              "max_power_bhp": 37.5,
+              "seats": 4
+            }
+          }
+        },
+        "New Safari": {
+          "count": 39,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2006,
+          "max_year": 2015,
+          "median_price": 300000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.9,
+              "engine_cc": 2179.0,
+              "max_power_bhp": 138.1,
+              "seats": 7
+            },
+            "Petrol": {
+              "mileage_kmpl": 12.0,
+              "engine_cc": 2092.0,
+              "max_power_bhp": 127.0,
+              "seats": 7
+            }
+          }
+        },
+        "Nexon": {
+          "count": 32,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2017,
+          "max_year": 2020,
+          "median_price": 805500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 21.5,
+              "engine_cc": 1497.0,
+              "max_power_bhp": 108.5,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 17.0,
+              "engine_cc": 1198.0,
+              "max_power_bhp": 108.5,
+              "seats": 5
+            }
+          }
+        },
+        "Safari": {
+          "count": 15,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2010,
+          "max_year": 2017,
+          "median_price": 325000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.9,
+              "engine_cc": 2179.0,
+              "max_power_bhp": 138.0,
+              "seats": 7
+            }
+          }
+        },
+        "Safari Storme": {
+          "count": 18,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2013,
+          "max_year": 2019,
+          "median_price": 725000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 14.1,
+              "engine_cc": 2179.0,
+              "max_power_bhp": 147.9,
+              "seats": 7
+            }
+          }
+        },
+        "Spacio": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2007,
+          "max_year": 2007,
+          "median_price": 100000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 14.6,
+              "engine_cc": 2956.0,
+              "max_power_bhp": 63.0,
+              "seats": 10
+            }
+          }
+        },
+        "Sumo": {
+          "count": 28,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2000,
+          "max_year": 2018,
+          "median_price": 252999.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 14.1,
+              "engine_cc": 2956.0,
+              "max_power_bhp": 83.8,
+              "seats": 7
+            }
+          }
+        },
+        "Tiago": {
+          "count": 66,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2016,
+          "max_year": 2020,
+          "median_price": 430000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 27.3,
+              "engine_cc": 1047.0,
+              "max_power_bhp": 69.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 23.8,
+              "engine_cc": 1199.0,
+              "max_power_bhp": 84.0,
+              "seats": 5
+            }
+          }
+        },
+        "Tigor": {
+          "count": 26,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2017,
+          "max_year": 2019,
+          "median_price": 532500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 24.7,
+              "engine_cc": 1047.0,
+              "max_power_bhp": 69.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 20.3,
+              "engine_cc": 1199.0,
+              "max_power_bhp": 84.0,
+              "seats": 5
+            }
+          }
+        },
+        "Venture": {
+          "count": 4,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2012,
+          "max_year": 2014,
+          "median_price": 212500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 15.4,
+              "engine_cc": 1405.0,
+              "max_power_bhp": 70.0,
+              "seats": 7
+            }
+          }
+        },
+        "Winger": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2010,
+          "max_year": 2010,
+          "median_price": 235000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 10.7,
+              "engine_cc": 1948.0,
+              "max_power_bhp": 90.0,
+              "seats": 14
+            }
+          }
+        },
+        "Xenon": {
+          "count": 2,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2014,
+          "max_year": 2015,
+          "median_price": 520000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.5,
+              "engine_cc": 2179.0,
+              "max_power_bhp": 138.0,
+              "seats": 5
+            }
+          }
+        },
+        "Zest": {
+          "count": 42,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2014,
+          "max_year": 2020,
+          "median_price": 407500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 22.9,
+              "engine_cc": 1248.0,
+              "max_power_bhp": 81.3,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 17.6,
+              "engine_cc": 1193.0,
+              "max_power_bhp": 88.7,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Toyota": {
+      "category": "Mid-Range",
+      "count": 357,
+      "models": {
+        "Camry": {
+          "count": 4,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2004,
+          "max_year": 2016,
+          "median_price": 1175000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 19.2,
+              "engine_cc": 2494.0,
+              "max_power_bhp": 157.7,
+              "seats": 5
+            }
+          }
+        },
+        "Corolla": {
+          "count": 7,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2003,
+          "max_year": 2008,
+          "median_price": 150000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 13.4,
+              "engine_cc": 1794.0,
+              "max_power_bhp": 125.0,
+              "seats": 5
+            }
+          }
+        },
+        "Corolla Altis": {
+          "count": 23,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2009,
+          "max_year": 2018,
+          "median_price": 550000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 21.4,
+              "engine_cc": 1364.0,
+              "max_power_bhp": 87.2,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 14.5,
+              "engine_cc": 1798.0,
+              "max_power_bhp": 138.0,
+              "seats": 5
+            }
+          }
+        },
+        "Etios": {
+          "count": 41,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2011,
+          "max_year": 2017,
+          "median_price": 400000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 23.6,
+              "engine_cc": 1364.0,
+              "max_power_bhp": 67.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 17.2,
+              "engine_cc": 1496.0,
+              "max_power_bhp": 88.7,
+              "seats": 5
+            }
+          }
+        },
+        "Etios Cross": {
+          "count": 4,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2014,
+          "max_year": 2016,
+          "median_price": 492500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 23.6,
+              "engine_cc": 1364.0,
+              "max_power_bhp": 67.1,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 18.2,
+              "engine_cc": 1197.0,
+              "max_power_bhp": 78.8,
+              "seats": 5
+            }
+          }
+        },
+        "Etios Liva": {
+          "count": 32,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2011,
+          "max_year": 2018,
+          "median_price": 402500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 23.6,
+              "engine_cc": 1364.0,
+              "max_power_bhp": 67.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 17.7,
+              "engine_cc": 1197.0,
+              "max_power_bhp": 78.9,
+              "seats": 5
+            }
+          }
+        },
+        "Fortuner": {
+          "count": 38,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2010,
+          "max_year": 2020,
+          "median_price": 1725000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 12.6,
+              "engine_cc": 2982.0,
+              "max_power_bhp": 171.0,
+              "seats": 7
+            }
+          }
+        },
+        "Glanza": {
+          "count": 3,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2019,
+          "max_year": 2019,
+          "median_price": 800000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 19.6,
+              "engine_cc": 1197.0,
+              "max_power_bhp": 81.8,
+              "seats": 5
+            }
+          }
+        },
+        "Innova": {
+          "count": 147,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2005,
+          "max_year": 2016,
+          "median_price": 750000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.0,
+              "engine_cc": 2494.0,
+              "max_power_bhp": 100.6,
+              "seats": 8
+            }
+          }
+        },
+        "Innova Crysta": {
+          "count": 41,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2011,
+          "max_year": 2020,
+          "median_price": 1680000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.7,
+              "engine_cc": 2393.0,
+              "max_power_bhp": 147.8,
+              "seats": 7
+            },
+            "Petrol": {
+              "mileage_kmpl": 10.8,
+              "engine_cc": 2694.0,
+              "max_power_bhp": 163.7,
+              "seats": 8
+            }
+          }
+        },
+        "Land Cruiser": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2014,
+          "max_year": 2014,
+          "median_price": 3500000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.0,
+              "engine_cc": 2494.0,
+              "max_power_bhp": 102.0,
+              "seats": 7
+            }
+          }
+        },
+        "Platinum": {
+          "count": 5,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2017,
+          "max_year": 2018,
+          "median_price": 670000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 23.6,
+              "engine_cc": 1364.0,
+              "max_power_bhp": 67.0,
+              "seats": 5
+            }
+          }
+        },
+        "Premio": {
+          "count": 1,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2004,
+          "max_year": 2004,
+          "median_price": 170000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 13.0,
+              "engine_cc": 2494.0,
+              "max_power_bhp": 102.0,
+              "seats": 7
+            }
+          }
+        },
+        "Qualis": {
+          "count": 6,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2000,
+          "max_year": 2004,
+          "median_price": 205000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 13.1,
+              "engine_cc": 2446.0,
+              "max_power_bhp": 75.0,
+              "seats": 10
+            }
+          }
+        },
+        "Yaris": {
+          "count": 4,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2018,
+          "max_year": 2018,
+          "median_price": 1040000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 17.5,
+              "engine_cc": 1496.0,
+              "max_power_bhp": 105.5,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Volkswagen": {
+      "category": "Mid-Range",
+      "count": 173,
+      "models": {
+        "Ameo": {
+          "count": 25,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2016,
+          "max_year": 2020,
+          "median_price": 575000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 21.7,
+              "engine_cc": 1498.0,
+              "max_power_bhp": 108.6,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 17.0,
+              "engine_cc": 1198.0,
+              "max_power_bhp": 73.8,
+              "seats": 5
+            }
+          }
+        },
+        "CrossPolo": {
+          "count": 2,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2013,
+          "max_year": 2014,
+          "median_price": 325000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 20.1,
+              "engine_cc": 1498.0,
+              "max_power_bhp": 88.5,
+              "seats": 5
+            }
+          }
+        },
+        "GTI": {
+          "count": 1,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2016,
+          "max_year": 2016,
+          "median_price": 800000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 16.3,
+              "engine_cc": 1798.0,
+              "max_power_bhp": 189.3,
+              "seats": 5
+            }
+          }
+        },
+        "Jetta": {
+          "count": 9,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2010,
+          "max_year": 2016,
+          "median_price": 425000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 18.1,
+              "engine_cc": 1968.0,
+              "max_power_bhp": 138.1,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 18.1,
+              "engine_cc": 1968.0,
+              "max_power_bhp": 138.1,
+              "seats": 5
+            }
+          }
+        },
+        "Multivan": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Manual"
+          ],
+          "min_year": 2011,
+          "max_year": 2011,
+          "median_price": 2150000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 20.5,
+              "engine_cc": 1498.0,
+              "max_power_bhp": 103.6,
+              "seats": 5
+            }
+          }
+        },
+        "Passat": {
+          "count": 5,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2008,
+          "max_year": 2012,
+          "median_price": 700000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 14.3,
+              "engine_cc": 1968.0,
+              "max_power_bhp": 140.0,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 14.3,
+              "engine_cc": 1968.0,
+              "max_power_bhp": 140.0,
+              "seats": 5
+            }
+          }
+        },
+        "Polo": {
+          "count": 73,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2010,
+          "max_year": 2020,
+          "median_price": 400000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 22.1,
+              "engine_cc": 1199.0,
+              "max_power_bhp": 73.9,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 16.5,
+              "engine_cc": 1198.0,
+              "max_power_bhp": 74.0,
+              "seats": 5
+            }
+          }
+        },
+        "Vento": {
+          "count": 57,
+          "fuels": [
+            "Diesel",
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic",
+            "Manual"
+          ],
+          "min_year": 2010,
+          "max_year": 2018,
+          "median_price": 365000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 20.5,
+              "engine_cc": 1598.0,
+              "max_power_bhp": 103.6,
+              "seats": 5
+            },
+            "Petrol": {
+              "mileage_kmpl": 15.0,
+              "engine_cc": 1598.0,
+              "max_power_bhp": 103.6,
+              "seats": 5
+            }
+          }
+        }
+      }
+    },
+    "Volvo": {
+      "category": "Luxury",
+      "count": 9,
+      "models": {
+        "S60": {
+          "count": 2,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2014,
+          "max_year": 2016,
+          "median_price": 2225000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 9.0,
+              "engine_cc": 1984.0,
+              "max_power_bhp": 181.0,
+              "seats": 5
+            }
+          }
+        },
+        "S90": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2019,
+          "max_year": 2019,
+          "median_price": 5500000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 17.4,
+              "engine_cc": 1976.0,
+              "max_power_bhp": 185.5,
+              "seats": 5
+            }
+          }
+        },
+        "V40": {
+          "count": 2,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2013,
+          "max_year": 2018,
+          "median_price": 1837500.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 20.1,
+              "engine_cc": 1984.0,
+              "max_power_bhp": 150.0,
+              "seats": 5
+            }
+          }
+        },
+        "XC40": {
+          "count": 2,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2018,
+          "max_year": 2019,
+          "median_price": 3600000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 18.0,
+              "engine_cc": 1969.0,
+              "max_power_bhp": 190.0,
+              "seats": 5
+            }
+          }
+        },
+        "XC60": {
+          "count": 1,
+          "fuels": [
+            "Diesel"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2018,
+          "max_year": 2018,
+          "median_price": 5500000.0,
+          "typical_specs": {
+            "Diesel": {
+              "mileage_kmpl": 11.2,
+              "engine_cc": 1969.0,
+              "max_power_bhp": 235.0,
+              "seats": 5
+            }
+          }
+        },
+        "XC90": {
+          "count": 1,
+          "fuels": [
+            "Petrol"
+          ],
+          "transmissions": [
+            "Automatic"
+          ],
+          "min_year": 2017,
+          "max_year": 2017,
+          "median_price": 10000000.0,
+          "typical_specs": {
+            "Petrol": {
+              "mileage_kmpl": 42.0,
+              "engine_cc": 1969.0,
+              "max_power_bhp": 400.0,
+              "seats": 4
+            }
+          }
+        }
+      }
+    }
+  }
+}
