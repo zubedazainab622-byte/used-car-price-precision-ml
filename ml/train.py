@@ -14,7 +14,13 @@ from sklearn.compose import TransformedTargetRegressor
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LinearRegression
-from sklearn.model_selection import KFold, RandomizedSearchCV, cross_val_predict, cross_val_score, train_test_split
+from sklearn.model_selection import (
+    KFold,
+    RandomizedSearchCV,
+    cross_val_predict,
+    cross_validate,
+    train_test_split,
+)
 from sklearn.pipeline import Pipeline
 from sklearn.tree import DecisionTreeRegressor
 from xgboost import XGBRegressor
@@ -37,6 +43,7 @@ from ml.preprocessing import (
     engineer_features,
     get_brand_category,
     get_current_year,
+    get_valid_year_range,
 )
 
 DATASET_PATH = ML_DIR / "dataset" / "car_details_v3.csv"
@@ -53,6 +60,7 @@ HUMAN_FEATURE_LABELS = {
     "mileage_kmpl": "Fuel Efficiency (kmpl)",
     "engine_cc": "Engine Displacement (CC)",
     "max_power_bhp": "Max Power (bhp)",
+    "torque_nm": "Engine Torque (Nm)",
     "seats": "Seating Capacity",
     "brand": "Car Brand",
     "brand_category": "Market Segment",
@@ -162,6 +170,7 @@ def compute_grouped_feature_importance(
         "mileage_kmpl",
         "engine_cc",
         "max_power_bhp",
+        "torque_nm",
         "seats",
     ]
     perm = permutation_importance(
@@ -374,12 +383,19 @@ def build_analytics_summary(
                     "median_price": round(float(ygrp["selling_price"].median()), 0),
                     "prices": [round(float(p), 0) for p in ygrp["selling_price"].tolist()],
                 }
+            valid_min_yr, valid_max_yr = get_valid_year_range(
+                brand, model, dataset_min_year=int(mgrp["year"].min())
+            )
             models_dict[model] = {
                 "count": int(len(mgrp)),
                 "fuels": fuels,
                 "transmissions": transmissions,
                 "min_year": int(mgrp["year"].min()),
                 "max_year": int(mgrp["year"].max()),
+                "valid_min_year": valid_min_yr,
+                "valid_max_year": valid_max_yr,
+                "min_km": int(mgrp["km_driven"].min()),
+                "max_km": int(mgrp["km_driven"].max()),
                 "median_price": (
                     round(float(mgrp["selling_price"].median()), 0)
                     if len(mgrp) >= 15
@@ -391,6 +407,7 @@ def build_analytics_summary(
                         "mileage_kmpl": round(spec_imputer.lookup_spec(brand, model, fuel, "mileage_kmpl"), 1),
                         "engine_cc": round(spec_imputer.lookup_spec(brand, model, fuel, "engine_cc"), 0),
                         "max_power_bhp": round(spec_imputer.lookup_spec(brand, model, fuel, "max_power_bhp"), 1),
+                        "torque_nm": round(spec_imputer.lookup_spec(brand, model, fuel, "torque_nm"), 1),
                         "seats": int(round(spec_imputer.lookup_spec(brand, model, fuel, "seats"))),
                     }
                     for fuel in fuels
@@ -493,7 +510,7 @@ def train_and_save() -> dict[str, Any]:
                 param_distributions=spec["param_dist"],
                 n_iter=spec["n_iter"],
                 cv=3,
-                scoring="r2",
+                scoring="neg_root_mean_squared_error",
                 random_state=42,
                 n_jobs=-1,
             )
@@ -507,15 +524,42 @@ def train_and_save() -> dict[str, Any]:
             best_est = wrapped
             best_params = {"target_transform": "log1p"}
 
-        cv_scores = cross_val_score(best_est, X_train, y_train, cv=cv, scoring="r2", n_jobs=-1)
+        cv_res = cross_validate(
+            best_est,
+            X_train,
+            y_train,
+            cv=cv,
+            scoring={
+                "r2": "r2",
+                "mae": "neg_mean_absolute_error",
+                "rmse": "neg_root_mean_squared_error",
+            },
+            n_jobs=-1,
+        )
         preds_test = np.maximum(0.0, best_est.predict(X_test))
         metrics = compute_regression_metrics(y_test, preds_test)
+
+        # Segment-level test metrics (Budget / Mid-Range / Luxury)
+        seg_metrics: dict[str, dict[str, float]] = {}
+        for seg in ("Budget", "Mid-Range", "Luxury"):
+            mask = (X_test["brand_category"] == seg).to_numpy()
+            if mask.sum() >= 5:
+                seg_m = compute_regression_metrics(y_test[mask], preds_test[mask])
+                seg_metrics[seg] = {
+                    "count": int(mask.sum()),
+                    "r2": seg_m["r2"],
+                    "mae": seg_m["mae"],
+                    "rmse": seg_m["rmse"],
+                }
 
         record = {
             "name": name,
             **metrics,
-            "cv_r2_mean": round(float(np.mean(cv_scores)), 4),
-            "cv_r2_std": round(float(np.std(cv_scores)), 4),
+            "cv_r2_mean": round(float(np.mean(cv_res["test_r2"])), 4),
+            "cv_r2_std": round(float(np.std(cv_res["test_r2"])), 4),
+            "cv_mae_mean": round(float(-np.mean(cv_res["test_mae"])), 2),
+            "cv_rmse_mean": round(float(-np.mean(cv_res["test_rmse"])), 2),
+            "segment_metrics": seg_metrics,
             "best_params": {k: (None if v is None else v) for k, v in best_params.items()},
         }
         model_results.append(record)
@@ -523,15 +567,34 @@ def train_and_save() -> dict[str, Any]:
         test_predictions[name] = preds_test
         print(
             f"  -> Test R2={metrics['r2']:.4f} | MAE=₹{metrics['mae']:,.0f} | "
-            f"RMSE=₹{metrics['rmse']:,.0f} | 5-Fold CV R2={record['cv_r2_mean']:.4f}"
+            f"RMSE=₹{metrics['rmse']:,.0f} | CV R2={record['cv_r2_mean']:.4f} | CV RMSE=₹{record['cv_rmse_mean']:,.0f}"
         )
 
-    # Select best model by Test R2
-    model_results.sort(key=lambda m: (m["r2"], -m["rmse"]), reverse=True)
+    # Select best model using composite multi-metric validation score (NOT R² alone):
+    # Combines normalized 5-Fold CV RMSE (35%), 5-Fold CV MAE (20%), Test RMSE (20%), Test MAE (10%), CV R2 (15%)
+    best_cv_rmse = min(m["cv_rmse_mean"] for m in model_results)
+    best_cv_mae = min(m["cv_mae_mean"] for m in model_results)
+    best_test_rmse = min(m["rmse"] for m in model_results)
+    best_test_mae = min(m["mae"] for m in model_results)
+    for m in model_results:
+        composite = (
+            0.35 * (best_cv_rmse / m["cv_rmse_mean"])
+            + 0.20 * (best_cv_mae / m["cv_mae_mean"])
+            + 0.20 * (best_test_rmse / m["rmse"])
+            + 0.10 * (best_test_mae / m["mae"])
+            + 0.15 * max(0.0, m["cv_r2_mean"])
+        )
+        m["selection_score"] = round(float(composite), 4)
+
+    model_results.sort(key=lambda m: m["selection_score"], reverse=True)
     best_model_name = model_results[0]["name"]
     best_model = fitted_models[best_model_name]
     best_test_preds = test_predictions[best_model_name]
-    print(f"\nBest Performing Model: {best_model_name} (Test R2={model_results[0]['r2']:.4f})")
+    print(
+        f"\nBest Performing Model (Multi-Metric Validation): {best_model_name} "
+        f"(Selection Score={model_results[0]['selection_score']:.4f}, Test R2={model_results[0]['r2']:.4f}, "
+        f"CV RMSE=₹{model_results[0]['cv_rmse_mean']:,.0f}, Test MAE=₹{model_results[0]['mae']:,.0f})"
+    )
 
     # Calibrate 80% empirical conformal prediction interval via 5-fold out-of-fold predictions on train set
     oof_preds = np.maximum(

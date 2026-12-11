@@ -1,4 +1,4 @@
-"""Real-time inference module wrapping the saved ML pipeline and counterfactual insights."""
+"""Real-time inference module with launch-year validation, OOD warnings, and counterfactuals."""
 
 from __future__ import annotations
 
@@ -17,7 +17,12 @@ PROJECT_ROOT = ML_DIR.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from ml.preprocessing import engineer_features, get_brand_category, get_current_year
+from ml.preprocessing import (
+    engineer_features,
+    get_brand_category,
+    get_current_year,
+    get_valid_year_range,
+)
 
 SAVED_MODEL_DIR = ML_DIR / "saved_model"
 MODEL_PATH = SAVED_MODEL_DIR / "best_model.joblib"
@@ -53,6 +58,24 @@ class PricePredictor:
     def is_ready(self) -> bool:
         return self.model is not None
 
+    def validate_vehicle_year(self, brand: str, model: str, year: int) -> None:
+        """Reject impossible vehicle-model & manufacturing-year combinations."""
+        model_info = (
+            self.analytics.get("catalog", {})
+            .get(brand, {})
+            .get("models", {})
+            .get(model)
+        )
+        dataset_min_yr = model_info.get("min_year") if model_info else None
+        valid_min, valid_max = get_valid_year_range(
+            brand, model, dataset_min_year=dataset_min_yr
+        )
+        if year < valid_min or year > valid_max:
+            raise ValueError(
+                f"Invalid manufacturing year {year} for {brand} {model}. "
+                f"Valid availability range for {brand} {model} is {valid_min}–{valid_max}."
+            )
+
     def _build_feature_df(
         self, payload: dict[str, Any], current_year: int | None = None
     ) -> pd.DataFrame:
@@ -69,6 +92,7 @@ class PricePredictor:
             "mileage_kmpl": payload.get("mileage_kmpl"),
             "engine_cc": payload.get("engine_cc"),
             "max_power_bhp": payload.get("max_power_bhp"),
+            "torque_nm": payload.get("torque_nm"),
             "seats": payload.get("seats"),
         }
         return engineer_features(pd.DataFrame([row]), reference_year=active_year)
@@ -100,6 +124,13 @@ class PricePredictor:
                 float(
                     payload.get("max_power_bhp")
                     or spec_imputer.lookup_spec(brand, model, fuel, "max_power_bhp")
+                ),
+                1,
+            ),
+            "torque_nm": round(
+                float(
+                    payload.get("torque_nm")
+                    or spec_imputer.lookup_spec(brand, model, fuel, "torque_nm")
                 ),
                 1,
             ),
@@ -148,6 +179,91 @@ class PricePredictor:
             else str(min(matched_years)),
         }
 
+    def _assess_reliability(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Flag low-sample models and out-of-distribution inputs honestly."""
+        brand = payload["brand"]
+        model = payload["model"]
+        year = int(payload["year"])
+        km = int(payload["km_driven"])
+        fuel = payload["fuel"]
+        transmission = payload["transmission"]
+
+        dataset_summary = self.analytics.get("dataset_summary", {})
+        ds_max_year = int(dataset_summary.get("year_max", 2020))
+        model_info = (
+            self.analytics.get("catalog", {})
+            .get(brand, {})
+            .get("models", {})
+            .get(model)
+        )
+
+        warnings: list[str] = []
+        is_low_sample = False
+        is_ood = False
+        record_count = int(model_info.get("count", 0)) if model_info else 0
+
+        if not model_info:
+            is_low_sample = True
+            is_ood = True
+            warnings.append(
+                f"'{brand} {model}' was not found in the cleaned training catalog; prediction relies on general brand/spec patterns."
+            )
+        else:
+            if record_count < 10:
+                is_low_sample = True
+                warnings.append(
+                    f"Limited training data: only {record_count} cleaned listing(s) exist for {brand} {model}. Prediction may be less reliable."
+                )
+
+            if year > ds_max_year:
+                is_ood = True
+                warnings.append(
+                    f"Manufacturing year {year} is newer than the latest training data year ({ds_max_year}); this estimate extrapolates beyond observed listings."
+                )
+            elif year < int(model_info.get("min_year", year)) or year > int(
+                model_info.get("max_year", year)
+            ):
+                is_ood = True
+                warnings.append(
+                    f"Year {year} is outside observed {brand} {model} training listings ({model_info['min_year']}–{model_info['max_year']})."
+                )
+
+            if fuel not in model_info.get("fuels", []):
+                is_ood = True
+                warnings.append(
+                    f"Fuel type '{fuel}' was not observed for {brand} {model} in the training dataset."
+                )
+            if transmission not in model_info.get("transmissions", []):
+                is_ood = True
+                warnings.append(
+                    f"Transmission '{transmission}' was not observed for {brand} {model} in the training dataset."
+                )
+            if km > int(model_info.get("max_km", 600000)):
+                is_ood = True
+                warnings.append(
+                    f"Odometer ({km:,} km) exceeds the maximum observed for {brand} {model} ({int(model_info['max_km']):,} km) in training data."
+                )
+
+        if get_brand_category(brand) == "Luxury":
+            warnings.append(
+                "Luxury segment vehicles have lower sample density and wider resale variance in the CarDekho dataset."
+            )
+
+        if is_ood or is_low_sample:
+            level = "low" if (record_count < 10 or (is_ood and year > ds_max_year)) else "moderate"
+        elif record_count < 20:
+            level = "moderate"
+        else:
+            level = "high"
+
+        return {
+            "level": level,
+            "model_record_count": record_count,
+            "is_low_sample": is_low_sample,
+            "is_out_of_distribution": is_ood,
+            "warnings": warnings,
+        }
+
     def _compute_model_counterfactuals(
         self, base_payload: dict[str, Any], predicted_price: float
     ) -> dict[str, Any]:
@@ -174,7 +290,6 @@ class PricePredictor:
         baseline_year = max(int(base_payload["year"]), max_dataset_year)
 
         scenarios: list[tuple[str, dict[str, Any]]] = [
-            # Depreciation forecast: +1 year older & +1 year of this vehicle's annual usage
             (
                 "next_year",
                 {
@@ -183,15 +298,10 @@ class PricePredictor:
                     "km_driven": next_year_km,
                 },
             ),
-            # Single-feature sensitivity 1: Year / Vehicle Age only (vs newest dataset year)
             ("age_baseline_year", {**full_base, "year": baseline_year}),
-            # Single-feature sensitivity 2: Odometer Usage only (vs dataset median km)
             ("median_km", {**full_base, "km_driven": median_km}),
-            # Single-feature sensitivity 3: Transmission only
             ("alt_transmission", {**full_base, "transmission": alt_trans}),
-            # Single-feature sensitivity 4: Ownership History only
             ("alt_owner", {**full_base, "owner": alt_owner}),
-            # Single-feature sensitivity 5: Engine & Powertrain specs only (vs dataset median specs)
             (
                 "median_powertrain",
                 {
@@ -203,6 +313,7 @@ class PricePredictor:
                     "mileage_kmpl": float(
                         global_specs.get("mileage_kmpl", used_specs["mileage_kmpl"])
                     ),
+                    "torque_nm": float(global_specs.get("torque_nm", used_specs["torque_nm"])),
                     "seats": int(round(float(global_specs.get("seats", used_specs["seats"])))),
                 },
             ),
@@ -215,7 +326,6 @@ class PricePredictor:
         batch_preds = np.maximum(0.0, self.model.predict(batch_df))
         pred_map = {name: float(val) for (name, _), val in zip(scenarios, batch_preds)}
 
-        # Depreciation metrics strictly derived from ML model predictions
         baseline_year_price = round(pred_map["age_baseline_year"], 0)
         if int(base_payload["year"]) < baseline_year and baseline_year_price > 0:
             cumulative_dep_pct = max(
@@ -233,7 +343,6 @@ class PricePredictor:
             else 0.0
         )
 
-        # One-feature-at-a-time model sensitivity factors
         age_delta = round(predicted_price - baseline_year_price, 0)
         km_delta = round(predicted_price - pred_map["median_km"], 0)
         trans_delta = round(predicted_price - pred_map["alt_transmission"], 0)
@@ -253,7 +362,7 @@ class PricePredictor:
                     f"(holding mileage, specs, and ownership constant) shifts the model's estimate by "
                     f"{'+' if age_delta >= 0 else '-'}₹{abs(int(age_delta)):,}."
                     if int(base_payload["year"]) < baseline_year
-                    else f"Matches the newest model year ({baseline_year}) in the training dataset."
+                    else f"Matches or exceeds the newest training model year ({baseline_year})."
                 ),
             },
             {
@@ -288,7 +397,7 @@ class PricePredictor:
             },
             {
                 "factor": "Engine and Powertrain Specifications",
-                "value": f"{int(used_specs['engine_cc'])} CC · {used_specs['max_power_bhp']} bhp · {used_specs['mileage_kmpl']} kmpl · {base_payload['fuel']}",
+                "value": f"{int(used_specs['engine_cc'])} CC · {used_specs['max_power_bhp']} bhp · {int(used_specs['torque_nm'])} Nm · {base_payload['fuel']}",
                 "impact_inr": powertrain_delta,
                 "direction": "positive" if powertrain_delta > 0 else ("negative" if powertrain_delta < 0 else "neutral"),
                 "detail": (
@@ -322,13 +431,16 @@ class PricePredictor:
         }
 
     def predict(self, payload: dict[str, Any]) -> dict[str, Any]:
-        """Run end-to-end prediction, validated interval, and model-derived insights."""
+        """Validate vehicle year, run end-to-end prediction, interval, and reliability checks."""
+        self.validate_vehicle_year(
+            payload["brand"], payload["model"], int(payload["year"])
+        )
+
         current_year = get_current_year()
         df_feat = self._build_feature_df(payload, current_year=current_year)
         raw_pred = float(np.maximum(0.0, self.model.predict(df_feat)[0]))
         predicted_price = round(raw_pred, 0)
 
-        # Statistically validated conformal prediction interval from 5-fold CV + held-out test set
         conf = self.metrics.get("conformal_interval", {})
         is_validated = bool(conf.get("validated", False))
         low_q = float(conf.get("lower_quantile", -0.22))
@@ -342,6 +454,7 @@ class PricePredictor:
         benchmark = self._compute_reliable_market_benchmark(
             payload["brand"], payload["model"], int(payload["year"])
         )
+        reliability = self._assess_reliability(payload)
 
         explanation = (
             f"This is the estimated price at which this {payload['year']} {payload['brand']} "
@@ -365,6 +478,7 @@ class PricePredictor:
             "brand_category": get_brand_category(payload["brand"]),
             "market_model_benchmark": benchmark,
             "market_model_median_price": benchmark["median_price"] if benchmark else None,
+            "reliability": reliability,
             "depreciation": insights["depreciation"],
             "factors": insights["factors"],
             "sensitivity_disclaimer": (

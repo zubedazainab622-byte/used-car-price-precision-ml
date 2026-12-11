@@ -1,4 +1,4 @@
-"""Data cleaning, feature engineering, and leak-free scikit-learn preprocessing pipeline."""
+"""Data cleaning, feature engineering, vehicle-year validation, and leak-free preprocessing."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler, TargetEncoder
 def get_current_year() -> int:
     """Return the current calendar year dynamically."""
     return datetime.now().year
+
 
 LUXURY_BRANDS = {
     "Mercedes-Benz",
@@ -78,7 +79,6 @@ MULTI_WORD_MODELS = {
     ("Tata", "Indica", "V2"),
     ("Tata", "Indigo", "eCS"),
     ("Tata", "Indigo", "CS"),
-    ("Tata", "New", "Safari"),
     ("Mahindra", "TUV", "300"),
     ("Mahindra", "KUV", "100"),
     ("Mahindra", "NuvoSport", "N8"),
@@ -91,9 +91,76 @@ MULTI_WORD_MODELS = {
     ("BMW", "7", "Series"),
     ("BMW", "6", "Series"),
     ("BMW", "1", "Series"),
-    ("Mercedes-Benz", "New", "C-Class"),
     ("Honda", "City", "i-VTEC"),
     ("Honda", "Jazz", "Select"),
+}
+
+# Grounded Indian market launch years for modern models to prevent impossible combinations
+MODEL_LAUNCH_YEARS: dict[tuple[str, str], int] = {
+    ("Kia", "Seltos"): 2019,
+    ("MG", "Hector"): 2019,
+    ("Hyundai", "Venue"): 2019,
+    ("Hyundai", "Creta"): 2015,
+    ("Hyundai", "Grand i10"): 2013,
+    ("Hyundai", "Xcent"): 2014,
+    ("Hyundai", "EON"): 2011,
+    ("Hyundai", "Elite"): 2014,
+    ("Hyundai", "i20 Active"): 2015,
+    ("Hyundai", "Tucson"): 2016,
+    ("Maruti", "Vitara Brezza"): 2016,
+    ("Maruti", "Baleno"): 2015,
+    ("Maruti", "Ciaz"): 2014,
+    ("Maruti", "Ignis"): 2017,
+    ("Maruti", "S-Presso"): 2019,
+    ("Maruti", "XL6"): 2019,
+    ("Maruti", "Dzire"): 2017,
+    ("Maruti", "S-Cross"): 2015,
+    ("Maruti", "Celerio"): 2014,
+    ("Maruti", "Alto 800"): 2012,
+    ("Maruti", "Alto K10"): 2010,
+    ("Maruti", "Ertiga"): 2012,
+    ("Tata", "Harrier"): 2019,
+    ("Tata", "Altroz"): 2020,
+    ("Tata", "Nexon"): 2017,
+    ("Tata", "Tigor"): 2017,
+    ("Tata", "Tiago"): 2016,
+    ("Tata", "Hexa"): 2017,
+    ("Tata", "Zest"): 2014,
+    ("Tata", "Bolt"): 2015,
+    ("Mahindra", "XUV300"): 2019,
+    ("Mahindra", "Marazzo"): 2018,
+    ("Mahindra", "Alturas"): 2018,
+    ("Mahindra", "TUV 300"): 2015,
+    ("Mahindra", "KUV 100"): 2016,
+    ("Mahindra", "XUV500"): 2011,
+    ("Toyota", "Innova Crysta"): 2016,
+    ("Toyota", "Glanza"): 2019,
+    ("Toyota", "Yaris"): 2018,
+    ("Honda", "WR-V"): 2017,
+    ("Honda", "BR-V"): 2016,
+    ("Honda", "Amaze"): 2013,
+    ("Honda", "Mobilio"): 2014,
+    ("Renault", "Triber"): 2019,
+    ("Renault", "Captur"): 2017,
+    ("Renault", "KWID"): 2015,
+    ("Renault", "Lodgy"): 2015,
+    ("Renault", "Duster"): 2012,
+    ("Ford", "Freestyle"): 2018,
+    ("Ford", "EcoSport"): 2013,
+    ("Ford", "Aspire"): 2015,
+    ("Volkswagen", "Ameo"): 2016,
+    ("Volkswagen", "Tiguan"): 2017,
+    ("Skoda", "Kodiaq"): 2017,
+    ("Jeep", "Compass"): 2017,
+    ("Datsun", "RediGO"): 2016,
+    ("Datsun", "GO"): 2014,
+    ("BMW", "X4"): 2019,
+    ("BMW", "X7"): 2019,
+    ("BMW", "6 Series"): 2018,
+    ("Volvo", "XC40"): 2018,
+    ("Volvo", "S90"): 2016,
+    ("Jaguar", "XE"): 2016,
+    ("Land Rover", "Discovery Sport"): 2015,
 }
 
 NUMERIC_FEATURES = [
@@ -106,6 +173,8 @@ NUMERIC_FEATURES = [
     "mileage_kmpl",
     "engine_cc",
     "max_power_bhp",
+    "torque_nm",
+    "power_per_cc",
     "seats",
 ]
 
@@ -118,6 +187,7 @@ CATEGORICAL_OHE_FEATURES = [
     "ownership_category",
 ]
 
+MODEL_OHE_FEATURES = ["model"]
 TARGET_ENCODED_FEATURES = ["model"]
 
 ALL_MODEL_FEATURES = NUMERIC_FEATURES + CATEGORICAL_OHE_FEATURES + TARGET_ENCODED_FEATURES
@@ -143,6 +213,17 @@ def extract_brand_and_model(full_name: str) -> tuple[str, str]:
     if not rest:
         return brand, brand
 
+    # Normalize Mercedes-Benz & Tata naming inconsistencies
+    if brand == "Mercedes-Benz":
+        if rest[0] == "B" and len(rest) >= 2 and rest[1] == "Class":
+            return brand, "B-Class"
+        if rest[0] == "GLA" and len(rest) >= 2 and rest[1] == "Class":
+            return brand, "GLA"
+        if rest[0] == "New" and len(rest) >= 2 and rest[1] == "C-Class":
+            return brand, "C-Class"
+    if brand == "Tata" and rest[0] == "New" and len(rest) >= 2 and rest[1] == "Safari":
+        return brand, "Safari"
+
     if len(rest) >= 2:
         if (brand, rest[0], rest[1]) in MULTI_WORD_MODELS or (rest[0], rest[1]) in {
             ("Range", "Rover"),
@@ -164,6 +245,21 @@ def get_brand_category(brand: str) -> str:
     return "Budget"
 
 
+def get_valid_year_range(
+    brand: str, model: str, dataset_min_year: int | None = None
+) -> tuple[int, int]:
+    """Return valid (min_year, max_year) for a vehicle model."""
+    current_year = get_current_year()
+    launch_min = MODEL_LAUNCH_YEARS.get((brand, model))
+    if launch_min is not None:
+        min_yr = launch_min
+    elif dataset_min_year is not None:
+        min_yr = int(dataset_min_year)
+    else:
+        min_yr = 1994
+    return min_yr, current_year
+
+
 def _parse_leading_float(val: Any) -> float:
     """Parse leading numeric float from unit-annotated strings like '23.4 kmpl' or '1248 CC'."""
     if val is None or (isinstance(val, float) and np.isnan(val)):
@@ -178,46 +274,91 @@ def _parse_leading_float(val: Any) -> float:
     return num if num > 0 else np.nan
 
 
+def parse_torque_nm(val: Any) -> float:
+    """Parse primary engine torque and normalize kgm values into Newton-meters (Nm)."""
+    if val is None or (isinstance(val, float) and np.isnan(val)):
+        return np.nan
+    text = str(val).strip()
+    if not text:
+        return np.nan
+    match = re.search(r"[-+]?\d*\.?\d+", text.replace(",", ""))
+    if not match:
+        return np.nan
+    num = float(match.group(0))
+    if num <= 0:
+        return np.nan
+    if "kgm" in text.lower():
+        num *= 9.80665
+    return num if num < 1500 else np.nan
+
+
 def clean_raw_dataset(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
-    """Clean raw CarDekho dataset, remove duplicates/outliers, and parse spec columns."""
+    """Clean raw CarDekho dataset, consolidate near-duplicates, remove anomalies, parse specs."""
     raw_rows = int(len(df))
     cleaned = df.drop_duplicates().copy()
-    after_dedup = int(len(cleaned))
+    after_exact_dedup = int(len(cleaned))
 
-    # Remove non-retail Test Drive Car entries (only 5 anomalous rows)
+    # Remove non-retail Test Drive Car entries
     cleaned = cleaned[cleaned["owner"] != "Test Drive Car"].copy()
     after_owner_filter = int(len(cleaned))
 
-    # Remove impossible odometer typos (> 600,000 km) and pre-1994 extreme vintage outliers
+    # Remove impossible odometer typos (> 600,000 km or < 500 km on pre-2019 cars) & vintage <1994
     current_year = get_current_year()
     cleaned = cleaned[
         (cleaned["selling_price"] > 0)
         & (cleaned["km_driven"] > 0)
         & (cleaned["km_driven"] <= 600000)
+        & ~((cleaned["km_driven"] < 500) & (cleaned["year"] <= 2018))
         & (cleaned["year"] >= 1994)
         & (cleaned["year"] <= current_year)
     ].copy()
     after_outlier_filter = int(len(cleaned))
 
+    # Consolidate near-duplicate listings (same vehicle, year, km, fuel, seller, owner) via median price
+    grp_cols = ["name", "year", "km_driven", "fuel", "seller_type", "transmission", "owner"]
+    cleaned = cleaned.groupby(grp_cols, as_index=False, dropna=False).agg(
+        {
+            "selling_price": "median",
+            "mileage": "first",
+            "engine": "first",
+            "max_power": "first",
+            "torque": "first",
+            "seats": "first",
+        }
+    )
+    after_near_dedup = int(len(cleaned))
+
     brand_model = cleaned["name"].apply(extract_brand_and_model)
     cleaned["brand"] = brand_model.apply(lambda bm: bm[0])
     cleaned["model"] = brand_model.apply(lambda bm: bm[1])
 
+    # Filter records violating known Indian launch years (if any corrupted rows exist)
+    valid_launch_mask = cleaned.apply(
+        lambda r: int(r["year"]) >= MODEL_LAUNCH_YEARS.get((r["brand"], r["model"]), 1994),
+        axis=1,
+    )
+    cleaned = cleaned[valid_launch_mask].copy()
+    after_launch_filter = int(len(cleaned))
+
     cleaned["mileage_kmpl"] = cleaned["mileage"].apply(_parse_leading_float)
     cleaned["engine_cc"] = cleaned["engine"].apply(_parse_leading_float)
     cleaned["max_power_bhp"] = cleaned["max_power"].apply(_parse_leading_float)
+    cleaned["torque_nm"] = cleaned["torque"].apply(parse_torque_nm)
     cleaned["seats"] = pd.to_numeric(cleaned["seats"], errors="coerce")
     cleaned.loc[cleaned["seats"] <= 0, "seats"] = np.nan
 
     cleaning_stats = {
         "raw_rows": raw_rows,
-        "duplicates_removed": raw_rows - after_dedup,
-        "test_drive_removed": after_dedup - after_owner_filter,
-        "outliers_removed": after_owner_filter - after_outlier_filter,
-        "clean_rows": after_outlier_filter,
+        "duplicates_removed": raw_rows - after_exact_dedup,
+        "near_duplicates_consolidated": after_outlier_filter - after_near_dedup,
+        "test_drive_removed": after_exact_dedup - after_owner_filter,
+        "outliers_removed": (after_owner_filter - after_outlier_filter)
+        + (after_near_dedup - after_launch_filter),
+        "clean_rows": after_launch_filter,
         "missing_mileage_imputed": int(cleaned["mileage_kmpl"].isna().sum()),
         "missing_engine_imputed": int(cleaned["engine_cc"].isna().sum()),
         "missing_power_imputed": int(cleaned["max_power_bhp"].isna().sum()),
+        "missing_torque_imputed": int(cleaned["torque_nm"].isna().sum()),
         "missing_seats_imputed": int(cleaned["seats"].isna().sum()),
     }
 
@@ -244,24 +385,25 @@ def engineer_features(
     )
     out["brand_category"] = out["brand"].apply(get_brand_category)
 
-    for col in ("mileage_kmpl", "engine_cc", "max_power_bhp", "seats"):
+    for col in ("mileage_kmpl", "engine_cc", "max_power_bhp", "torque_nm", "seats"):
         if col not in out.columns:
             out[col] = np.nan
         else:
             out[col] = pd.to_numeric(out[col], errors="coerce")
 
+    out["power_per_cc"] = np.nan
     return out
 
 
 class VehicleSpecImputer(BaseEstimator, TransformerMixin):
     """Impute missing vehicle specs hierarchically using training-set medians only."""
 
-    SPEC_COLS = ["mileage_kmpl", "engine_cc", "max_power_bhp", "seats"]
+    SPEC_COLS = ["mileage_kmpl", "engine_cc", "max_power_bhp", "torque_nm", "seats"]
 
     def fit(self, X: pd.DataFrame, y: Any = None) -> "VehicleSpecImputer":
         df = X.copy()
         self.global_medians_: dict[str, float] = {
-            col: float(df[col].median()) if df[col].notna().any() else 0.0
+            col: float(df[col].median()) if col in df and df[col].notna().any() else 0.0
             for col in self.SPEC_COLS
         }
         self.bmf_medians_: dict[tuple[str, str, str], dict[str, float]] = {}
@@ -271,22 +413,28 @@ class VehicleSpecImputer(BaseEstimator, TransformerMixin):
         if {"brand", "model", "fuel"}.issubset(df.columns):
             for key, grp in df.groupby(["brand", "model", "fuel"], dropna=False):
                 self.bmf_medians_[key] = {
-                    c: float(grp[c].median()) for c in self.SPEC_COLS if grp[c].notna().any()
+                    c: float(grp[c].median())
+                    for c in self.SPEC_COLS
+                    if c in grp and grp[c].notna().any()
                 }
         if {"brand", "model"}.issubset(df.columns):
             for key, grp in df.groupby(["brand", "model"], dropna=False):
                 self.bm_medians_[key] = {
-                    c: float(grp[c].median()) for c in self.SPEC_COLS if grp[c].notna().any()
+                    c: float(grp[c].median())
+                    for c in self.SPEC_COLS
+                    if c in grp and grp[c].notna().any()
                 }
         if "brand" in df.columns:
             for key, grp in df.groupby("brand", dropna=False):
                 self.brand_medians_[key] = {
-                    c: float(grp[c].median()) for c in self.SPEC_COLS if grp[c].notna().any()
+                    c: float(grp[c].median())
+                    for c in self.SPEC_COLS
+                    if c in grp and grp[c].notna().any()
                 }
         return self
 
     def lookup_spec(self, brand: str, model: str, fuel: str, col: str) -> float:
-        """Resolve typical vehicle specification via Brand+Model+Fuel -> Brand+Model -> Brand -> Global."""
+        """Resolve typical specification via Brand+Model+Fuel -> Brand+Model -> Brand -> Global."""
         for lookup, key in (
             (self.bmf_medians_, (brand, model, fuel)),
             (self.bm_medians_, (brand, model)),
@@ -314,11 +462,15 @@ class VehicleSpecImputer(BaseEstimator, TransformerMixin):
                     for _, row in out.loc[missing_mask].iterrows()
                 ]
                 out.loc[missing_mask, col] = imputed_vals
+
+        out["power_per_cc"] = (
+            out["max_power_bhp"] / np.maximum(out["engine_cc"], 1.0)
+        ) * 1000.0
         return out[ALL_MODEL_FEATURES]
 
 
 def build_feature_preprocessor() -> Pipeline:
-    """Create the full preprocessing Pipeline (hierarchical spec imputation + encoding + scaling)."""
+    """Create the leak-free preprocessing Pipeline with OHE + cross-fitted TargetEncoder."""
     col_transformer = ColumnTransformer(
         transformers=[
             ("num", StandardScaler(), NUMERIC_FEATURES),
@@ -328,9 +480,14 @@ def build_feature_preprocessor() -> Pipeline:
                 CATEGORICAL_OHE_FEATURES,
             ),
             (
+                "model_ohe",
+                OneHotEncoder(min_frequency=4, handle_unknown="ignore", sparse_output=False),
+                MODEL_OHE_FEATURES,
+            ),
+            (
                 "cat_target",
                 TargetEncoder(
-                    target_type="continuous", smooth="auto", cv=5, random_state=42
+                    target_type="continuous", smooth=10.0, cv=5, random_state=42
                 ),
                 TARGET_ENCODED_FEATURES,
             ),
