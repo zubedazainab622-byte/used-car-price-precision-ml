@@ -490,12 +490,13 @@ class LightInferenceEngine:
         kind = self.model["kind"]
 
         if kind == "catboost_oblivious":
+            X32 = X.astype(np.float32)
             scale = float(self.model["scale"])
-            preds_log = np.full(len(X), float(self.model["bias"]), dtype=float)
+            preds_log = np.full(len(X32), float(self.model["bias"]), dtype=float)
             for tree in self.model["trees"]:
-                idx = np.zeros(len(X), dtype=int)
+                idx = np.zeros(len(X32), dtype=int)
                 for bit_i, sp in enumerate(tree["splits"]):
-                    cond = (X[:, sp["f"]] > sp["b"]).astype(int)
+                    cond = (X32[:, sp["f"]] > np.float32(sp["b"])).astype(int)
                     idx += cond << bit_i
                 preds_log += scale * np.asarray(tree["leaf_values"], dtype=float)[idx]
         elif kind == "xgboost_trees":

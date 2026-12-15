@@ -531,6 +531,7 @@ def build_analytics_summary(
         "dataset_summary": {
             "source": "CarDekho Used Car Dataset (car_details_v3.csv)",
             "training_calendar_year": get_current_year(),
+            "training_age_reference_year": int(df_clean["year"].max()),
             "total_clean_records": int(len(df_clean)),
             "unique_brands": int(df_clean["brand"].nunique()),
             "unique_models": int(df_clean["model"].nunique()),
@@ -563,8 +564,9 @@ def train_and_save() -> dict[str, Any]:
     raw_df = pd.read_csv(DATASET_PATH)
 
     df_clean, cleaning_stats = clean_raw_dataset(raw_df)
-    df_feat = engineer_features(df_clean)
-    print(f"Cleaning complete: {cleaning_stats}")
+    dataset_reference_year = int(df_clean["year"].max())
+    df_feat = engineer_features(df_clean, reference_year=dataset_reference_year)
+    print(f"Cleaning complete (dataset age reference year={dataset_reference_year}): {cleaning_stats}")
 
     target_col = "selling_price"
     drop_cols = ["name", "selling_price", "mileage", "engine", "max_power", "torque"]
@@ -734,14 +736,14 @@ def train_and_save() -> dict[str, Any]:
     )
     light_engine = LightInferenceEngine(light_path)
     test_rows_dicts = X_test.to_dict(orient="records")
-    light_preds = light_engine.predict_batch(test_rows_dicts, active_year=get_current_year())
+    light_preds = light_engine.predict_batch(test_rows_dicts, active_year=dataset_reference_year)
     max_diff = float(np.max(np.abs(light_preds - best_test_preds)))
     print(f"Exported {light_path} | Max test parity diff vs joblib: ₹{max_diff:.6f}")
     assert max_diff < 1.0, f"Light inference parity drift too high: {max_diff}"
 
     # Validate calibrated owner-adjustment pipeline on unseen test set
     cal_test_preds, _ = light_engine.predict_with_owner_calibration(
-        test_rows_dicts, active_year=get_current_year()
+        test_rows_dicts, active_year=dataset_reference_year
     )
     cal_metrics = compute_regression_metrics(y_test, cal_test_preds)
     cal_conformal = validate_conformal_interval(

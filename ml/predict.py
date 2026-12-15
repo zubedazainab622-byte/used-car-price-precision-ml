@@ -156,7 +156,7 @@ class PricePredictor:
     def _compute_reliable_market_benchmark(
         self, brand: str, model: str, year: int
     ) -> dict[str, Any] | None:
-        """Compute comparable-year median only when sufficient reliable records exist."""
+        """Compute age-matched dataset median only when sufficient reliable records exist."""
         model_info = (
             self.analytics.get("catalog", {})
             .get(brand, {})
@@ -166,16 +166,27 @@ class PricePredictor:
         if not model_info or int(model_info.get("count", 0)) < MIN_MODEL_RECORDS_FOR_BENCHMARK:
             return None
 
+        dataset_summary = self.analytics.get("dataset_summary", {})
+        current_year = get_current_year()
+        ds_ref_year = int(
+            dataset_summary.get(
+                "training_age_reference_year",
+                dataset_summary.get("year_max", current_year),
+            )
+        )
+        query_age = max(0, current_year - int(year))
+
         by_year = model_info.get("by_year", {})
         comparable_prices: list[float] = []
-        matched_years: list[int] = []
+        matched_ages: list[int] = []
         for yr_str, yr_stats in by_year.items():
             yr_int = int(yr_str)
-            if abs(yr_int - year) <= 2:
+            listing_age = max(0, ds_ref_year - yr_int)
+            if abs(listing_age - query_age) <= 2:
                 prices = yr_stats.get("prices", [])
                 if prices:
                     comparable_prices.extend(prices)
-                    matched_years.append(yr_int)
+                    matched_ages.append(listing_age)
 
         if len(comparable_prices) < MIN_COMPARABLE_YEAR_RECORDS:
             return None
@@ -183,12 +194,15 @@ class PricePredictor:
         sorted_p = sorted(comparable_prices)
         mid = len(sorted_p) // 2
         med = sorted_p[mid] if len(sorted_p) % 2 == 1 else (sorted_p[mid - 1] + sorted_p[mid]) / 2.0
+        age_span = (
+            f"{min(matched_ages)}–{max(matched_ages)} yr age"
+            if min(matched_ages) != max(matched_ages)
+            else f"{min(matched_ages)} yr age"
+        )
         return {
             "median_price": round(float(med), 0),
             "sample_count": len(comparable_prices),
-            "year_range": f"{min(matched_years)}–{max(matched_years)}"
-            if min(matched_years) != max(matched_years)
-            else str(min(matched_years)),
+            "year_range": age_span,
         }
 
     def _assess_reliability(self, payload: dict[str, Any]) -> dict[str, Any]:
@@ -201,7 +215,12 @@ class PricePredictor:
         transmission = payload["transmission"]
 
         dataset_summary = self.analytics.get("dataset_summary", {})
+        current_year = get_current_year()
         ds_max_year = int(dataset_summary.get("year_max", 2020))
+        ds_min_year = int(dataset_summary.get("year_min", 1994))
+        ds_ref_year = int(dataset_summary.get("training_age_reference_year", ds_max_year))
+        max_trained_age = max(1, ds_ref_year - ds_min_year)
+        query_age = max(0, current_year - year)
         model_info = (
             self.analytics.get("catalog", {})
             .get(brand, {})
@@ -230,14 +249,12 @@ class PricePredictor:
             if year > ds_max_year:
                 is_ood = True
                 warnings.append(
-                    f"Manufacturing year {year} is newer than the latest training data year ({ds_max_year}); this estimate extrapolates beyond observed listings."
+                    f"Manufacturing year {year} ({query_age} yrs old in {current_year}) is newer than the {ds_max_year} CarDekho dataset cutoff; valuation maps its {current_year} age onto {ds_max_year} depreciation curves without post-{ds_max_year} showroom inflation."
                 )
-            elif year < int(model_info.get("min_year", year)) or year > int(
-                model_info.get("max_year", year)
-            ):
+            elif query_age > max_trained_age:
                 is_ood = True
                 warnings.append(
-                    f"Year {year} is outside observed {brand} {model} training listings ({model_info['min_year']}–{model_info['max_year']})."
+                    f"Vehicle age ({query_age} yrs in {current_year}) exceeds the maximum trained age ({max_trained_age} yrs)."
                 )
 
             if fuel not in model_info.get("fuels", []):
@@ -262,7 +279,11 @@ class PricePredictor:
             )
 
         if is_ood or is_low_sample:
-            level = "low" if (record_count < 10 or (is_ood and year > ds_max_year)) else "moderate"
+            level = (
+                "low"
+                if (record_count < 10 or query_age > max_trained_age)
+                else "moderate"
+            )
         elif record_count < 20:
             level = "moderate"
         else:
@@ -310,7 +331,7 @@ class PricePredictor:
             if base_payload["owner"] == "First Owner"
             else "First Owner"
         )
-        baseline_year = max(int(base_payload["year"]), max_dataset_year)
+        baseline_year = max(int(base_payload["year"]), current_year)
 
         scenarios: list[tuple[str, dict[str, Any]]] = [
             (

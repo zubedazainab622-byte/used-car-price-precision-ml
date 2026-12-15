@@ -2,6 +2,7 @@
   "dataset_summary": {
     "source": "CarDekho Used Car Dataset (car_details_v3.csv)",
     "training_calendar_year": 2026,
+    "training_age_reference_year": 2020,
     "total_clean_records": 6682,
     "unique_brands": 32,
     "unique_models": 227,
@@ -178,130 +179,166 @@
   ],
   "age_vs_price": [
     {
-      "car_age": 6,
+      "car_age": 0,
       "avg_price": 893242.0,
       "median_price": 592500.0,
       "count": 62
     },
     {
-      "car_age": 7,
+      "car_age": 1,
       "avg_price": 892441.0,
       "median_price": 694000.0,
       "count": 333
     },
     {
-      "car_age": 8,
+      "car_age": 2,
       "avg_price": 875685.0,
       "median_price": 700000.0,
       "count": 587
     },
     {
-      "car_age": 9,
+      "car_age": 3,
       "avg_price": 735412.0,
       "median_price": 625000.0,
       "count": 769
     },
     {
-      "car_age": 10,
+      "car_age": 4,
       "avg_price": 659814.0,
       "median_price": 550000.0,
       "count": 670
     },
     {
-      "car_age": 11,
+      "car_age": 5,
       "avg_price": 588161.0,
       "median_price": 525000.0,
       "count": 656
     },
     {
-      "car_age": 12,
+      "car_age": 6,
       "avg_price": 513860.0,
       "median_price": 451000.0,
       "count": 551
     },
     {
-      "car_age": 13,
+      "car_age": 7,
       "avg_price": 453137.0,
       "median_price": 385000.0,
       "count": 547
     },
     {
-      "car_age": 14,
+      "car_age": 8,
       "avg_price": 351732.0,
       "median_price": 300000.0,
       "count": 581
     },
     {
-      "car_age": 15,
+      "car_age": 9,
       "avg_price": 318123.0,
       "median_price": 265000.0,
       "count": 537
     },
     {
-      "car_age": 16,
+      "car_age": 10,
       "avg_price": 275155.0,
       "median_price": 220000.0,
       "count": 371
     },
     {
-      "car_age": 17,
+      "car_age": 11,
       "avg_price": 229818.0,
       "median_price": 180000.0,
       "count": 233
     },
     {
-      "car_age": 18,
+      "car_age": 12,
       "avg_price": 208745.0,
       "median_price": 172500.0,
       "count": 202
     },
     {
-      "car_age": 19,
+      "car_age": 13,
       "avg_price": 174292.0,
       "median_price": 142000.0,
       "count": 171
     },
     {
-      "car_age": 20,
+      "car_age": 14,
       "avg_price": 164052.0,
       "median_price": 137500.0,
       "count": 118
     },
     {
-      "car_age": 21,
+      "car_age": 15,
       "avg_price": 140290.0,
       "median_price": 107500.0,
       "count": 88
     },
     {
-      "car_age": 22,
+      "car_age": 16,
       "avg_price": 109514.0,
       "median_price": 90000.0,
       "count": 59
     },
     {
-      "car_age": 23,
+      "car_age": 17,
       "avg_price": 97948.0,
       "median_price": 75000.0,
       "count": 46
     },
     {
-      "car_age": 24,
+      "car_age": 18,
       "avg_price": 99154.0,
       "median_price": 75000.0,
       "count": 26
     },
     {
-      "car_age": 25,
+      "car_age": 19,
       "avg_price": 47220.0,
       "median_price": 45000.0,
       "count": 9
     },
     {
-      "car_age": 26,
+      "car_age": 20,
       "avg_price": 90048.0,
       "median_price": 83000.0,
       "count": 20
+    },
+    {
+      "car_age": 21,
+      "avg_price": 71471.0,
+      "median_price": 70000.0,
+      "count": 17
+    },
+    {
+      "car_age": 22,
+      "avg_price": 73100.0,
+      "median_price": 63000.0,
+      "count": 10
+    },
+    {
+      "car_age": 23,
+      "avg_price": 90182.0,
+      "median_price": 57000.0,
+      "count": 11
+    },
+    {
+      "car_age": 24,
+      "avg_price": 81667.0,
+      "median_price": 42000.0,
+      "count": 3
+    },
+    {
+      "car_age": 25,
+      "avg_price": 107500.0,
+      "median_price": 107500.0,
+      "count": 2
+    },
+    {
+      "car_age": 26,
+      "avg_price": 88000.0,
+      "median_price": 99000.0,
+      "count": 3
     }
   ],
   "km_vs_price": [
@@ -418,85 +455,85 @@
     {
       "key": "vehicle_age",
       "feature": "Vehicle Age",
-      "importance": 0.32673,
-      "importance_pct": 34.99,
+      "importance": 0.32675,
+      "importance_pct": 35.14,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "car_model",
       "feature": "Car Model",
-      "importance": 0.18391,
-      "importance_pct": 19.69,
+      "importance": 0.18169,
+      "importance_pct": 19.54,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "max_power_and_torque",
       "feature": "Max Power & Torque",
-      "importance": 0.16866,
-      "importance_pct": 18.06,
+      "importance": 0.16683,
+      "importance_pct": 17.94,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "engine_capacity_(cc)",
       "feature": "Engine Capacity (CC)",
-      "importance": 0.05546,
-      "importance_pct": 5.94,
-      "method": "Grouped Test-Set TreeSHAP (log-price space)"
-    },
-    {
-      "key": "car_brand_and_segment",
-      "feature": "Car Brand & Segment",
-      "importance": 0.0482,
-      "importance_pct": 5.16,
+      "importance": 0.05413,
+      "importance_pct": 5.82,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "kilometers_driven_and_usage",
       "feature": "Kilometers Driven & Usage",
-      "importance": 0.04663,
-      "importance_pct": 4.99,
+      "importance": 0.0492,
+      "importance_pct": 5.29,
+      "method": "Grouped Test-Set TreeSHAP (log-price space)"
+    },
+    {
+      "key": "car_brand_and_segment",
+      "feature": "Car Brand & Segment",
+      "importance": 0.04857,
+      "importance_pct": 5.22,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "previous_owners",
       "feature": "Previous Owners",
-      "importance": 0.03949,
-      "importance_pct": 4.23,
+      "importance": 0.03876,
+      "importance_pct": 4.17,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "fuel_type",
       "feature": "Fuel Type",
-      "importance": 0.0256,
-      "importance_pct": 2.74,
+      "importance": 0.02571,
+      "importance_pct": 2.76,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "transmission",
       "feature": "Transmission",
-      "importance": 0.0175,
-      "importance_pct": 1.87,
+      "importance": 0.01731,
+      "importance_pct": 1.86,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "mileage_(kmpl)",
       "feature": "Mileage (kmpl)",
-      "importance": 0.00926,
-      "importance_pct": 0.99,
+      "importance": 0.00896,
+      "importance_pct": 0.96,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "seating_capacity",
       "feature": "Seating Capacity",
-      "importance": 0.00886,
-      "importance_pct": 0.95,
+      "importance": 0.00865,
+      "importance_pct": 0.93,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "seller_type",
       "feature": "Seller Type",
-      "importance": 0.00361,
-      "importance_pct": 0.39,
+      "importance": 0.00317,
+      "importance_pct": 0.34,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     }
   ],
