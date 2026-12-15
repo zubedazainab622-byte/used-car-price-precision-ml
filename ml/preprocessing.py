@@ -51,8 +51,8 @@ OWNER_RANK_MAP = {
 OWNERSHIP_CATEGORY_MAP = {
     "First Owner": "First",
     "Second Owner": "Second",
-    "Third Owner": "Third & Above",
-    "Fourth & Above Owner": "Third & Above",
+    "Third Owner": "Third",
+    "Fourth & Above Owner": "Fourth & Above",
 }
 
 MULTI_WORD_MODELS = {

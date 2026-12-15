@@ -1,45 +1,91 @@
 {
-  "best_model": "XGBoost Regressor",
+  "best_model": "CatBoost Regressor",
   "train_samples": 5345,
   "test_samples": 1337,
   "conformal_interval": {
-    "lower_quantile": -0.23635121580642676,
-    "upper_quantile": 0.22902660599201724,
+    "lower_quantile": -0.24201410726534184,
+    "upper_quantile": 0.22055542945751797,
     "coverage_target": 80.0,
-    "median_abs_pct_error": 11.22,
-    "empirical_test_coverage_pct": 80.7,
+    "median_abs_pct_error": 11.07,
+    "empirical_test_coverage_pct": 78.91,
     "validated": true
+  },
+  "calibrated_owner_test_metrics": {
+    "r2": 0.9207,
+    "mae": 73344.09,
+    "mse": 23706819199.66,
+    "rmse": 153970.19,
+    "mape": 15.15
   },
   "models": [
     {
-      "name": "XGBoost Regressor",
-      "r2": 0.9252,
-      "mae": 73322.46,
-      "mse": 22375974257.87,
-      "rmse": 149586.01,
-      "mape": 15.38,
-      "cv_r2_mean": 0.8933,
-      "cv_r2_std": 0.0478,
-      "cv_mae_mean": 72411.41,
-      "cv_rmse_mean": 158515.35,
+      "name": "CatBoost Regressor",
+      "r2": 0.9233,
+      "mae": 71652.3,
+      "mse": 22929194209.7,
+      "rmse": 151423.89,
+      "mape": 15.11,
+      "cv_r2_mean": 0.8969,
+      "cv_r2_std": 0.0446,
+      "cv_mae_mean": 71691.4,
+      "cv_rmse_mean": 156341.84,
       "segment_metrics": {
         "Budget": {
           "count": 1093,
-          "r2": 0.9279,
-          "mae": 52246.57,
-          "rmse": 75912.37
+          "r2": 0.9313,
+          "mae": 50934.14,
+          "rmse": 74080.58
         },
         "Mid-Range": {
           "count": 211,
-          "r2": 0.8591,
-          "mae": 116609.62,
-          "rmse": 211953.5
+          "r2": 0.87,
+          "mae": 114661.24,
+          "rmse": 203585.95
         },
         "Luxury": {
           "count": 33,
-          "r2": 0.8307,
-          "mae": 494605.98,
-          "rmse": 654565.2
+          "r2": 0.8095,
+          "mae": 482866.2,
+          "rmse": 694407.42
+        }
+      },
+      "best_params": {
+        "learning_rate": 0.04,
+        "l2_leaf_reg": 2.0,
+        "iterations": 1200,
+        "depth": 5
+      },
+      "selection_score": 0.9845
+    },
+    {
+      "name": "XGBoost Regressor",
+      "r2": 0.9209,
+      "mae": 74256.63,
+      "mse": 23668288573.72,
+      "rmse": 153845.01,
+      "mape": 15.54,
+      "cv_r2_mean": 0.8922,
+      "cv_r2_std": 0.0493,
+      "cv_mae_mean": 72292.57,
+      "cv_rmse_mean": 159251.74,
+      "segment_metrics": {
+        "Budget": {
+          "count": 1093,
+          "r2": 0.9245,
+          "mae": 53069.5,
+          "rmse": 77677.21
+        },
+        "Mid-Range": {
+          "count": 211,
+          "r2": 0.8562,
+          "mae": 116678.05,
+          "rmse": 214087.42
+        },
+        "Luxury": {
+          "count": 33,
+          "r2": 0.8159,
+          "mae": 504760.02,
+          "rmse": 682658.83
         }
       },
       "best_params": {
@@ -50,124 +96,85 @@
         "learning_rate": 0.03,
         "colsample_bytree": 0.85
       },
-      "selection_score": 0.9817
+      "selection_score": 0.9691
     },
     {
       "name": "Gradient Boosting Regressor",
-      "r2": 0.924,
-      "mae": 73318.57,
-      "mse": 22726718371.1,
-      "rmse": 150753.83,
-      "mape": 15.44,
-      "cv_r2_mean": 0.8881,
-      "cv_r2_std": 0.0449,
-      "cv_mae_mean": 72754.74,
-      "cv_rmse_mean": 163173.14,
+      "r2": 0.9219,
+      "mae": 74307.93,
+      "mse": 23360679805.58,
+      "rmse": 152842.01,
+      "mape": 15.95,
+      "cv_r2_mean": 0.8807,
+      "cv_r2_std": 0.0542,
+      "cv_mae_mean": 73243.1,
+      "cv_rmse_mean": 168053.79,
       "segment_metrics": {
         "Budget": {
           "count": 1093,
-          "r2": 0.9208,
-          "mae": 53063.71,
-          "rmse": 79561.71
+          "r2": 0.9173,
+          "mae": 53659.1,
+          "rmse": 81279.49
         },
         "Mid-Range": {
           "count": 211,
-          "r2": 0.8714,
-          "mae": 114812.72,
-          "rmse": 202502.32
+          "r2": 0.8735,
+          "mae": 112805.55,
+          "rmse": 200832.58
         },
         "Luxury": {
           "count": 33,
-          "r2": 0.8226,
-          "mae": 478873.11,
-          "rmse": 670014.55
+          "r2": 0.8144,
+          "mae": 512070.79,
+          "rmse": 685390.1
         }
       },
       "best_params": {
-        "subsample": 0.9,
-        "n_estimators": 250,
+        "subsample": 0.8,
+        "n_estimators": 350,
         "max_depth": 5,
-        "learning_rate": 0.08
+        "learning_rate": 0.12
       },
-      "selection_score": 0.9684
-    },
-    {
-      "name": "CatBoost Regressor",
-      "r2": 0.9182,
-      "mae": 72513.35,
-      "mse": 24472833585.42,
-      "rmse": 156437.95,
-      "mape": 15.18,
-      "cv_r2_mean": 0.8868,
-      "cv_r2_std": 0.0567,
-      "cv_mae_mean": 71964.87,
-      "cv_rmse_mean": 163111.67,
-      "segment_metrics": {
-        "Budget": {
-          "count": 1093,
-          "r2": 0.9309,
-          "mae": 51283.75,
-          "rmse": 74334.93
-        },
-        "Mid-Range": {
-          "count": 211,
-          "r2": 0.8819,
-          "mae": 112639.02,
-          "rmse": 194008.26
-        },
-        "Luxury": {
-          "count": 33,
-          "r2": 0.7756,
-          "mae": 519102.58,
-          "rmse": 753551.91
-        }
-      },
-      "best_params": {
-        "learning_rate": 0.06,
-        "l2_leaf_reg": 2.0,
-        "iterations": 800,
-        "depth": 6
-      },
-      "selection_score": 0.9644
+      "selection_score": 0.948
     },
     {
       "name": "Random Forest Regressor",
-      "r2": 0.9125,
-      "mae": 76242.4,
-      "mse": 26162180888.52,
-      "rmse": 161747.27,
-      "mape": 16.08,
-      "cv_r2_mean": 0.8915,
-      "cv_r2_std": 0.0297,
-      "cv_mae_mean": 74566.88,
-      "cv_rmse_mean": 162518.0,
+      "r2": 0.9186,
+      "mae": 75676.5,
+      "mse": 24356285892.39,
+      "rmse": 156065.01,
+      "mape": 16.05,
+      "cv_r2_mean": 0.8877,
+      "cv_r2_std": 0.034,
+      "cv_mae_mean": 74833.22,
+      "cv_rmse_mean": 165233.36,
       "segment_metrics": {
         "Budget": {
           "count": 1093,
-          "r2": 0.916,
-          "mae": 54698.11,
-          "rmse": 81955.29
+          "r2": 0.9161,
+          "mae": 55067.89,
+          "rmse": 81885.95
         },
         "Mid-Range": {
           "count": 211,
-          "r2": 0.8444,
-          "mae": 118433.65,
-          "rmse": 222709.13
+          "r2": 0.8355,
+          "mae": 116384.27,
+          "rmse": 228985.7
         },
         "Luxury": {
           "count": 33,
-          "r2": 0.7944,
-          "mae": 520047.03,
-          "rmse": 721363.43
+          "r2": 0.8303,
+          "mae": 497975.77,
+          "rmse": 655322.81
         }
       },
       "best_params": {
-        "n_estimators": 350,
-        "min_samples_leaf": 1,
+        "n_estimators": 250,
+        "min_samples_leaf": 2,
         "max_features": 0.8,
-        "max_depth": 12
+        "max_depth": 22
       },
-      "selection_score": 0.9482
+      "selection_score": 0.9447
     },
     {
       "name": "Linear Regression",
@@ -203,1399 +210,1399 @@
       "best_params": {
         "target_transform": "log1p"
       },
-      "selection_score": 0.8656
+      "selection_score": 0.8614
     },
     {
       "name": "Decision Tree Regressor",
-      "r2": 0.8837,
-      "mae": 93838.81,
-      "mse": 34786096476.48,
-      "rmse": 186510.31,
-      "mape": 20.74,
-      "cv_r2_mean": 0.8302,
-      "cv_r2_std": 0.0535,
-      "cv_mae_mean": 93164.89,
-      "cv_rmse_mean": 203644.87,
+      "r2": 0.873,
+      "mae": 97167.75,
+      "mse": 37993383249.73,
+      "rmse": 194918.91,
+      "mape": 21.57,
+      "cv_r2_mean": 0.823,
+      "cv_r2_std": 0.0559,
+      "cv_mae_mean": 95424.15,
+      "cv_rmse_mean": 208272.14,
       "segment_metrics": {
         "Budget": {
           "count": 1093,
-          "r2": 0.8594,
-          "mae": 70232.58,
-          "rmse": 106016.29
+          "r2": 0.8554,
+          "mae": 72850.77,
+          "rmse": 107501.67
         },
         "Mid-Range": {
           "count": 211,
-          "r2": 0.7592,
-          "mae": 147032.0,
-          "rmse": 277035.14
+          "r2": 0.7576,
+          "mae": 148415.4,
+          "rmse": 277983.64
         },
         "Luxury": {
           "count": 33,
-          "r2": 0.7841,
-          "mae": 535591.56,
-          "rmse": 739171.56
+          "r2": 0.7382,
+          "mae": 574901.41,
+          "rmse": 813908.93
         }
       },
       "best_params": {
         "min_samples_split": 5,
         "min_samples_leaf": 2,
-        "max_depth": 14
+        "max_depth": 18
       },
-      "selection_score": 0.7891
+      "selection_score": 0.7656
     }
   ],
   "actual_vs_predicted": [
     {
       "actual": 31504.0,
-      "predicted": 62054.0,
-      "residual": -30550.0
+      "predicted": 65009.0,
+      "residual": -33505.0
     },
     {
       "actual": 45000.0,
-      "predicted": 50507.0,
-      "residual": -5507.0
+      "predicted": 53918.0,
+      "residual": -8918.0
     },
     {
       "actual": 50000.0,
-      "predicted": 93889.0,
-      "residual": -43889.0
+      "predicted": 77630.0,
+      "residual": -27630.0
     },
     {
       "actual": 55000.0,
-      "predicted": 79375.0,
-      "residual": -24375.0
+      "predicted": 85892.0,
+      "residual": -30892.0
     },
     {
       "actual": 59000.0,
-      "predicted": 83410.0,
-      "residual": -24410.0
+      "predicted": 83200.0,
+      "residual": -24200.0
     },
     {
       "actual": 65000.0,
-      "predicted": 75861.0,
-      "residual": -10861.0
+      "predicted": 79069.0,
+      "residual": -14069.0
     },
     {
       "actual": 67500.0,
-      "predicted": 69264.0,
-      "residual": -1764.0
+      "predicted": 61278.0,
+      "residual": 6222.0
     },
     {
       "actual": 70000.0,
-      "predicted": 113020.0,
-      "residual": -43020.0
+      "predicted": 75257.0,
+      "residual": -5257.0
     },
     {
       "actual": 75000.0,
-      "predicted": 79397.0,
-      "residual": -4397.0
+      "predicted": 82269.0,
+      "residual": -7269.0
     },
     {
       "actual": 80000.0,
-      "predicted": 86485.0,
-      "residual": -6485.0
+      "predicted": 88037.0,
+      "residual": -8037.0
     },
     {
       "actual": 85000.0,
-      "predicted": 129524.0,
-      "residual": -44524.0
+      "predicted": 132031.0,
+      "residual": -47031.0
     },
     {
       "actual": 93000.0,
-      "predicted": 83359.0,
-      "residual": 9641.0
+      "predicted": 82263.0,
+      "residual": 10737.0
     },
     {
       "actual": 100000.0,
-      "predicted": 131744.0,
-      "residual": -31744.0
+      "predicted": 106057.0,
+      "residual": -6057.0
     },
     {
       "actual": 105000.0,
-      "predicted": 77440.0,
-      "residual": 27560.0
+      "predicted": 86154.0,
+      "residual": 18846.0
     },
     {
       "actual": 110000.0,
-      "predicted": 121372.0,
-      "residual": -11372.0
+      "predicted": 122084.0,
+      "residual": -12084.0
     },
     {
       "actual": 114999.0,
-      "predicted": 135809.0,
-      "residual": -20810.0
+      "predicted": 135084.0,
+      "residual": -20085.0
     },
     {
       "actual": 120000.0,
-      "predicted": 77935.0,
-      "residual": 42065.0
+      "predicted": 85187.0,
+      "residual": 34813.0
     },
     {
       "actual": 120000.0,
-      "predicted": 66996.0,
-      "residual": 53004.0
+      "predicted": 76795.0,
+      "residual": 43205.0
     },
     {
       "actual": 120000.0,
-      "predicted": 101703.0,
-      "residual": 18297.0
+      "predicted": 128839.0,
+      "residual": -8839.0
     },
     {
       "actual": 125000.0,
-      "predicted": 89255.0,
-      "residual": 35745.0
+      "predicted": 87040.0,
+      "residual": 37960.0
     },
     {
       "actual": 130000.0,
-      "predicted": 110531.0,
-      "residual": 19469.0
+      "predicted": 127323.0,
+      "residual": 2677.0
     },
     {
       "actual": 130000.0,
-      "predicted": 93350.0,
-      "residual": 36650.0
+      "predicted": 96581.0,
+      "residual": 33419.0
     },
     {
       "actual": 135000.0,
-      "predicted": 179360.0,
-      "residual": -44360.0
+      "predicted": 179294.0,
+      "residual": -44294.0
     },
     {
       "actual": 140000.0,
-      "predicted": 117406.0,
-      "residual": 22594.0
+      "predicted": 148568.0,
+      "residual": -8568.0
     },
     {
       "actual": 140000.0,
-      "predicted": 128322.0,
-      "residual": 11678.0
+      "predicted": 127277.0,
+      "residual": 12723.0
     },
     {
       "actual": 145000.0,
-      "predicted": 165619.0,
-      "residual": -20619.0
+      "predicted": 170399.0,
+      "residual": -25399.0
     },
     {
       "actual": 150000.0,
-      "predicted": 159876.0,
-      "residual": -9876.0
+      "predicted": 163437.0,
+      "residual": -13437.0
     },
     {
       "actual": 150000.0,
-      "predicted": 160837.0,
-      "residual": -10837.0
+      "predicted": 160945.0,
+      "residual": -10945.0
     },
     {
       "actual": 150000.0,
-      "predicted": 323690.0,
-      "residual": -173690.0
+      "predicted": 304598.0,
+      "residual": -154598.0
     },
     {
       "actual": 150000.0,
-      "predicted": 170909.0,
-      "residual": -20909.0
+      "predicted": 168053.0,
+      "residual": -18053.0
     },
     {
       "actual": 150000.0,
-      "predicted": 152989.0,
-      "residual": -2989.0
+      "predicted": 162384.0,
+      "residual": -12384.0
     },
     {
       "actual": 155000.0,
-      "predicted": 108532.0,
-      "residual": 46468.0
+      "predicted": 100203.0,
+      "residual": 54797.0
     },
     {
       "actual": 160000.0,
-      "predicted": 171139.0,
-      "residual": -11139.0
+      "predicted": 179347.0,
+      "residual": -19347.0
     },
     {
       "actual": 165000.0,
-      "predicted": 197614.0,
-      "residual": -32614.0
+      "predicted": 198401.0,
+      "residual": -33401.0
     },
     {
       "actual": 170000.0,
-      "predicted": 152365.0,
-      "residual": 17635.0
+      "predicted": 139514.0,
+      "residual": 30486.0
     },
     {
       "actual": 170000.0,
-      "predicted": 136247.0,
-      "residual": 33753.0
+      "predicted": 138111.0,
+      "residual": 31889.0
     },
     {
       "actual": 175000.0,
-      "predicted": 245883.0,
-      "residual": -70883.0
+      "predicted": 253301.0,
+      "residual": -78301.0
     },
     {
       "actual": 175000.0,
-      "predicted": 170983.0,
-      "residual": 4017.0
+      "predicted": 171939.0,
+      "residual": 3061.0
     },
     {
       "actual": 180000.0,
-      "predicted": 191680.0,
-      "residual": -11680.0
+      "predicted": 187927.0,
+      "residual": -7927.0
     },
     {
       "actual": 180000.0,
-      "predicted": 154426.0,
-      "residual": 25574.0
+      "predicted": 153793.0,
+      "residual": 26207.0
     },
     {
       "actual": 180000.0,
-      "predicted": 180685.0,
-      "residual": -685.0
+      "predicted": 160310.0,
+      "residual": 19690.0
     },
     {
       "actual": 185000.0,
-      "predicted": 147958.0,
-      "residual": 37042.0
+      "predicted": 147935.0,
+      "residual": 37065.0
     },
     {
       "actual": 190000.0,
-      "predicted": 132762.0,
-      "residual": 57238.0
+      "predicted": 148125.0,
+      "residual": 41875.0
     },
     {
       "actual": 196000.0,
-      "predicted": 217702.0,
-      "residual": -21702.0
+      "predicted": 213079.0,
+      "residual": -17079.0
     },
     {
       "actual": 200000.0,
-      "predicted": 130847.0,
-      "residual": 69153.0
+      "predicted": 121984.0,
+      "residual": 78016.0
     },
     {
       "actual": 200000.0,
-      "predicted": 189877.0,
-      "residual": 10123.0
+      "predicted": 188503.0,
+      "residual": 11497.0
     },
     {
       "actual": 200000.0,
-      "predicted": 204665.0,
-      "residual": -4665.0
+      "predicted": 196207.0,
+      "residual": 3793.0
     },
     {
       "actual": 200000.0,
-      "predicted": 177723.0,
-      "residual": 22277.0
+      "predicted": 170952.0,
+      "residual": 29048.0
     },
     {
       "actual": 200000.0,
-      "predicted": 170373.0,
-      "residual": 29627.0
+      "predicted": 172746.0,
+      "residual": 27254.0
     },
     {
       "actual": 200000.0,
-      "predicted": 169907.0,
-      "residual": 30093.0
+      "predicted": 180930.0,
+      "residual": 19070.0
     },
     {
       "actual": 210000.0,
-      "predicted": 280281.0,
-      "residual": -70281.0
+      "predicted": 285755.0,
+      "residual": -75755.0
     },
     {
       "actual": 215000.0,
-      "predicted": 254020.0,
-      "residual": -39020.0
+      "predicted": 260196.0,
+      "residual": -45196.0
     },
     {
       "actual": 220000.0,
-      "predicted": 262404.0,
-      "residual": -42404.0
+      "predicted": 272081.0,
+      "residual": -52081.0
     },
     {
       "actual": 220000.0,
-      "predicted": 207648.0,
-      "residual": 12352.0
+      "predicted": 207696.0,
+      "residual": 12304.0
     },
     {
       "actual": 220000.0,
-      "predicted": 340869.0,
-      "residual": -120869.0
+      "predicted": 343041.0,
+      "residual": -123041.0
     },
     {
       "actual": 225000.0,
-      "predicted": 248628.0,
-      "residual": -23628.0
+      "predicted": 236557.0,
+      "residual": -11557.0
     },
     {
       "actual": 225000.0,
-      "predicted": 187154.0,
-      "residual": 37846.0
+      "predicted": 190763.0,
+      "residual": 34237.0
     },
     {
       "actual": 229999.0,
-      "predicted": 275805.0,
-      "residual": -45806.0
+      "predicted": 280799.0,
+      "residual": -50800.0
     },
     {
       "actual": 235000.0,
-      "predicted": 205945.0,
-      "residual": 29055.0
+      "predicted": 226723.0,
+      "residual": 8277.0
     },
     {
       "actual": 235000.0,
-      "predicted": 252391.0,
-      "residual": -17391.0
+      "predicted": 260982.0,
+      "residual": -25982.0
     },
     {
       "actual": 240000.0,
-      "predicted": 229129.0,
-      "residual": 10871.0
+      "predicted": 221462.0,
+      "residual": 18538.0
     },
     {
       "actual": 245000.0,
-      "predicted": 230810.0,
-      "residual": 14190.0
+      "predicted": 232654.0,
+      "residual": 12346.0
     },
     {
       "actual": 250000.0,
-      "predicted": 213903.0,
-      "residual": 36097.0
+      "predicted": 199943.0,
+      "residual": 50057.0
     },
     {
       "actual": 250000.0,
-      "predicted": 262999.0,
-      "residual": -12999.0
+      "predicted": 267246.0,
+      "residual": -17246.0
     },
     {
       "actual": 250000.0,
-      "predicted": 251708.0,
-      "residual": -1708.0
+      "predicted": 246484.0,
+      "residual": 3516.0
     },
     {
       "actual": 250000.0,
-      "predicted": 208481.0,
-      "residual": 41519.0
+      "predicted": 213120.0,
+      "residual": 36880.0
     },
     {
       "actual": 250000.0,
-      "predicted": 278890.0,
-      "residual": -28890.0
+      "predicted": 276972.0,
+      "residual": -26972.0
     },
     {
       "actual": 250000.0,
-      "predicted": 245650.0,
-      "residual": 4350.0
+      "predicted": 251722.0,
+      "residual": -1722.0
     },
     {
       "actual": 252999.0,
-      "predicted": 385013.0,
-      "residual": -132014.0
+      "predicted": 392775.0,
+      "residual": -139776.0
     },
     {
       "actual": 260000.0,
-      "predicted": 301977.0,
-      "residual": -41977.0
+      "predicted": 300910.0,
+      "residual": -40910.0
     },
     {
       "actual": 260000.0,
-      "predicted": 359635.0,
-      "residual": -99635.0
+      "predicted": 332757.0,
+      "residual": -72757.0
     },
     {
       "actual": 262000.0,
-      "predicted": 269344.0,
-      "residual": -7344.0
+      "predicted": 265449.0,
+      "residual": -3449.0
     },
     {
       "actual": 270000.0,
-      "predicted": 278632.0,
-      "residual": -8632.0
+      "predicted": 282503.0,
+      "residual": -12503.0
     },
     {
       "actual": 270000.0,
-      "predicted": 256650.0,
-      "residual": 13350.0
+      "predicted": 260639.0,
+      "residual": 9361.0
     },
     {
       "actual": 270000.0,
-      "predicted": 264171.0,
-      "residual": 5829.0
+      "predicted": 268084.0,
+      "residual": 1916.0
     },
     {
       "actual": 275000.0,
-      "predicted": 273040.0,
-      "residual": 1960.0
+      "predicted": 275188.0,
+      "residual": -188.0
     },
     {
       "actual": 280000.0,
-      "predicted": 324401.0,
-      "residual": -44401.0
+      "predicted": 333455.0,
+      "residual": -53455.0
     },
     {
       "actual": 280000.0,
-      "predicted": 289429.0,
-      "residual": -9429.0
+      "predicted": 295895.0,
+      "residual": -15895.0
     },
     {
       "actual": 280000.0,
-      "predicted": 369832.0,
-      "residual": -89832.0
+      "predicted": 354370.0,
+      "residual": -74370.0
     },
     {
       "actual": 285000.0,
-      "predicted": 319466.0,
-      "residual": -34466.0
+      "predicted": 339241.0,
+      "residual": -54241.0
     },
     {
       "actual": 290000.0,
-      "predicted": 300152.0,
-      "residual": -10152.0
+      "predicted": 294287.0,
+      "residual": -4287.0
     },
     {
       "actual": 295000.0,
-      "predicted": 339844.0,
-      "residual": -44844.0
+      "predicted": 353112.0,
+      "residual": -58112.0
     },
     {
       "actual": 300000.0,
-      "predicted": 361307.0,
-      "residual": -61307.0
+      "predicted": 357201.0,
+      "residual": -57201.0
     },
     {
       "actual": 300000.0,
-      "predicted": 316073.0,
-      "residual": -16073.0
+      "predicted": 300830.0,
+      "residual": -830.0
     },
     {
       "actual": 300000.0,
-      "predicted": 315599.0,
-      "residual": -15599.0
+      "predicted": 302936.0,
+      "residual": -2936.0
     },
     {
       "actual": 300000.0,
-      "predicted": 599952.0,
-      "residual": -299952.0
+      "predicted": 553374.0,
+      "residual": -253374.0
     },
     {
       "actual": 300000.0,
-      "predicted": 366259.0,
-      "residual": -66259.0
+      "predicted": 363214.0,
+      "residual": -63214.0
     },
     {
       "actual": 300000.0,
-      "predicted": 228197.0,
-      "residual": 71803.0
+      "predicted": 228359.0,
+      "residual": 71641.0
     },
     {
       "actual": 300000.0,
-      "predicted": 286113.0,
-      "residual": 13887.0
+      "predicted": 283969.0,
+      "residual": 16031.0
     },
     {
       "actual": 300000.0,
-      "predicted": 247507.0,
-      "residual": 52493.0
+      "predicted": 229293.0,
+      "residual": 70707.0
     },
     {
       "actual": 307000.0,
-      "predicted": 251527.0,
-      "residual": 55473.0
+      "predicted": 249203.0,
+      "residual": 57797.0
     },
     {
       "actual": 310000.0,
-      "predicted": 304323.0,
-      "residual": 5677.0
+      "predicted": 298692.0,
+      "residual": 11308.0
     },
     {
       "actual": 315000.0,
-      "predicted": 289483.0,
-      "residual": 25517.0
+      "predicted": 280202.0,
+      "residual": 34798.0
     },
     {
       "actual": 320000.0,
-      "predicted": 301952.0,
-      "residual": 18048.0
+      "predicted": 291605.0,
+      "residual": 28395.0
     },
     {
       "actual": 320000.0,
-      "predicted": 361953.0,
-      "residual": -41953.0
+      "predicted": 345767.0,
+      "residual": -25767.0
     },
     {
       "actual": 320000.0,
-      "predicted": 302216.0,
-      "residual": 17784.0
+      "predicted": 300220.0,
+      "residual": 19780.0
     },
     {
       "actual": 325000.0,
-      "predicted": 316247.0,
-      "residual": 8753.0
+      "predicted": 316936.0,
+      "residual": 8064.0
     },
     {
       "actual": 325000.0,
-      "predicted": 373142.0,
-      "residual": -48142.0
+      "predicted": 343888.0,
+      "residual": -18888.0
     },
     {
       "actual": 330000.0,
-      "predicted": 279377.0,
-      "residual": 50623.0
+      "predicted": 285443.0,
+      "residual": 44557.0
     },
     {
       "actual": 335000.0,
-      "predicted": 302632.0,
-      "residual": 32368.0
+      "predicted": 297435.0,
+      "residual": 37565.0
     },
     {
       "actual": 340000.0,
-      "predicted": 329266.0,
-      "residual": 10734.0
+      "predicted": 309789.0,
+      "residual": 30211.0
     },
     {
       "actual": 350000.0,
-      "predicted": 237974.0,
-      "residual": 112026.0
+      "predicted": 222665.0,
+      "residual": 127335.0
     },
     {
       "actual": 350000.0,
-      "predicted": 407996.0,
-      "residual": -57996.0
+      "predicted": 411032.0,
+      "residual": -61032.0
     },
     {
       "actual": 350000.0,
-      "predicted": 357786.0,
-      "residual": -7786.0
+      "predicted": 370512.0,
+      "residual": -20512.0
     },
     {
       "actual": 350000.0,
-      "predicted": 279337.0,
-      "residual": 70663.0
+      "predicted": 291730.0,
+      "residual": 58270.0
     },
     {
       "actual": 350000.0,
-      "predicted": 422938.0,
-      "residual": -72938.0
+      "predicted": 413465.0,
+      "residual": -63465.0
     },
     {
       "actual": 350000.0,
-      "predicted": 320589.0,
-      "residual": 29411.0
+      "predicted": 353145.0,
+      "residual": -3145.0
     },
     {
       "actual": 351000.0,
-      "predicted": 337707.0,
-      "residual": 13293.0
+      "predicted": 342708.0,
+      "residual": 8292.0
     },
     {
       "actual": 360000.0,
-      "predicted": 323906.0,
-      "residual": 36094.0
+      "predicted": 306522.0,
+      "residual": 53478.0
     },
     {
       "actual": 360000.0,
-      "predicted": 350175.0,
-      "residual": 9825.0
+      "predicted": 348276.0,
+      "residual": 11724.0
     },
     {
       "actual": 362500.0,
-      "predicted": 410311.0,
-      "residual": -47811.0
+      "predicted": 390383.0,
+      "residual": -27883.0
     },
     {
       "actual": 370000.0,
-      "predicted": 339611.0,
-      "residual": 30389.0
+      "predicted": 338146.0,
+      "residual": 31854.0
     },
     {
       "actual": 370000.0,
-      "predicted": 352625.0,
-      "residual": 17375.0
+      "predicted": 351562.0,
+      "residual": 18438.0
     },
     {
       "actual": 375000.0,
-      "predicted": 327880.0,
-      "residual": 47120.0
+      "predicted": 328444.0,
+      "residual": 46556.0
     },
     {
       "actual": 375000.0,
-      "predicted": 372707.0,
-      "residual": 2293.0
+      "predicted": 372391.0,
+      "residual": 2609.0
     },
     {
       "actual": 380000.0,
-      "predicted": 428406.0,
-      "residual": -48406.0
+      "predicted": 426268.0,
+      "residual": -46268.0
     },
     {
       "actual": 380000.0,
-      "predicted": 343705.0,
-      "residual": 36295.0
+      "predicted": 346368.0,
+      "residual": 33632.0
     },
     {
       "actual": 385000.0,
-      "predicted": 334801.0,
-      "residual": 50199.0
+      "predicted": 326575.0,
+      "residual": 58425.0
     },
     {
       "actual": 390000.0,
-      "predicted": 318978.0,
-      "residual": 71022.0
+      "predicted": 328169.0,
+      "residual": 61831.0
     },
     {
       "actual": 395000.0,
-      "predicted": 396692.0,
-      "residual": -1692.0
+      "predicted": 404497.0,
+      "residual": -9497.0
     },
     {
       "actual": 400000.0,
-      "predicted": 425616.0,
-      "residual": -25616.0
+      "predicted": 424270.0,
+      "residual": -24270.0
     },
     {
       "actual": 400000.0,
-      "predicted": 349546.0,
-      "residual": 50454.0
+      "predicted": 356699.0,
+      "residual": 43301.0
     },
     {
       "actual": 400000.0,
-      "predicted": 372502.0,
-      "residual": 27498.0
+      "predicted": 363403.0,
+      "residual": 36597.0
     },
     {
       "actual": 400000.0,
-      "predicted": 398528.0,
-      "residual": 1472.0
+      "predicted": 381485.0,
+      "residual": 18515.0
     },
     {
       "actual": 400000.0,
-      "predicted": 262483.0,
-      "residual": 137517.0
+      "predicted": 275932.0,
+      "residual": 124068.0
     },
     {
       "actual": 400000.0,
-      "predicted": 499685.0,
-      "residual": -99685.0
+      "predicted": 487484.0,
+      "residual": -87484.0
     },
     {
       "actual": 409999.0,
-      "predicted": 408051.0,
-      "residual": 1948.0
+      "predicted": 398556.0,
+      "residual": 11443.0
     },
     {
       "actual": 409999.0,
-      "predicted": 389134.0,
-      "residual": 20865.0
+      "predicted": 372800.0,
+      "residual": 37199.0
     },
     {
       "actual": 415000.0,
-      "predicted": 381670.0,
-      "residual": 33330.0
+      "predicted": 391267.0,
+      "residual": 23733.0
     },
     {
       "actual": 420000.0,
-      "predicted": 433840.0,
-      "residual": -13840.0
+      "predicted": 448191.0,
+      "residual": -28191.0
     },
     {
       "actual": 425000.0,
-      "predicted": 430070.0,
-      "residual": -5070.0
+      "predicted": 444760.0,
+      "residual": -19760.0
     },
     {
       "actual": 430000.0,
-      "predicted": 317660.0,
-      "residual": 112340.0
+      "predicted": 317798.0,
+      "residual": 112202.0
     },
     {
       "actual": 440000.0,
-      "predicted": 428609.0,
-      "residual": 11391.0
+      "predicted": 432352.0,
+      "residual": 7648.0
     },
     {
       "actual": 440000.0,
-      "predicted": 508411.0,
-      "residual": -68411.0
+      "predicted": 536866.0,
+      "residual": -96866.0
     },
     {
       "actual": 445000.0,
-      "predicted": 514884.0,
-      "residual": -69884.0
+      "predicted": 516645.0,
+      "residual": -71645.0
     },
     {
       "actual": 450000.0,
-      "predicted": 399090.0,
-      "residual": 50910.0
+      "predicted": 398373.0,
+      "residual": 51627.0
     },
     {
       "actual": 450000.0,
-      "predicted": 455251.0,
-      "residual": -5251.0
+      "predicted": 454670.0,
+      "residual": -4670.0
     },
     {
       "actual": 450000.0,
-      "predicted": 400193.0,
-      "residual": 49807.0
+      "predicted": 400531.0,
+      "residual": 49469.0
     },
     {
       "actual": 450000.0,
-      "predicted": 286857.0,
-      "residual": 163143.0
+      "predicted": 276811.0,
+      "residual": 173189.0
     },
     {
       "actual": 450000.0,
-      "predicted": 321930.0,
-      "residual": 128070.0
+      "predicted": 336217.0,
+      "residual": 113783.0
     },
     {
       "actual": 459999.0,
-      "predicted": 492714.0,
-      "residual": -32715.0
+      "predicted": 467541.0,
+      "residual": -7542.0
     },
     {
       "actual": 459999.0,
-      "predicted": 494678.0,
-      "residual": -34679.0
+      "predicted": 474645.0,
+      "residual": -14646.0
     },
     {
       "actual": 465000.0,
-      "predicted": 435558.0,
-      "residual": 29442.0
+      "predicted": 436224.0,
+      "residual": 28776.0
     },
     {
       "actual": 470000.0,
-      "predicted": 483965.0,
-      "residual": -13965.0
+      "predicted": 509876.0,
+      "residual": -39876.0
     },
     {
       "actual": 475000.0,
-      "predicted": 632252.0,
-      "residual": -157252.0
+      "predicted": 593450.0,
+      "residual": -118450.0
     },
     {
       "actual": 480000.0,
-      "predicted": 811304.0,
-      "residual": -331304.0
+      "predicted": 630479.0,
+      "residual": -150479.0
     },
     {
       "actual": 484999.0,
-      "predicted": 454023.0,
-      "residual": 30976.0
+      "predicted": 457912.0,
+      "residual": 27087.0
     },
     {
       "actual": 490000.0,
-      "predicted": 540741.0,
-      "residual": -50741.0
+      "predicted": 533184.0,
+      "residual": -43184.0
     },
     {
       "actual": 500000.0,
-      "predicted": 462374.0,
-      "residual": 37626.0
+      "predicted": 447514.0,
+      "residual": 52486.0
     },
     {
       "actual": 500000.0,
-      "predicted": 602136.0,
-      "residual": -102136.0
+      "predicted": 570647.0,
+      "residual": -70647.0
     },
     {
       "actual": 500000.0,
-      "predicted": 633158.0,
-      "residual": -133158.0
+      "predicted": 597843.0,
+      "residual": -97843.0
     },
     {
       "actual": 500000.0,
-      "predicted": 656226.0,
-      "residual": -156226.0
+      "predicted": 642077.0,
+      "residual": -142077.0
     },
     {
       "actual": 500000.0,
-      "predicted": 609763.0,
-      "residual": -109763.0
+      "predicted": 605301.0,
+      "residual": -105301.0
     },
     {
       "actual": 500000.0,
-      "predicted": 531846.0,
-      "residual": -31846.0
+      "predicted": 523923.0,
+      "residual": -23923.0
     },
     {
       "actual": 500000.0,
-      "predicted": 595481.0,
-      "residual": -95481.0
+      "predicted": 595783.0,
+      "residual": -95783.0
     },
     {
       "actual": 509999.0,
-      "predicted": 459725.0,
-      "residual": 50274.0
+      "predicted": 495811.0,
+      "residual": 14188.0
     },
     {
       "actual": 515000.0,
-      "predicted": 459408.0,
-      "residual": 55592.0
+      "predicted": 461625.0,
+      "residual": 53375.0
     },
     {
       "actual": 524000.0,
-      "predicted": 550220.0,
-      "residual": -26220.0
+      "predicted": 530827.0,
+      "residual": -6827.0
     },
     {
       "actual": 525000.0,
-      "predicted": 579658.0,
-      "residual": -54658.0
+      "predicted": 585970.0,
+      "residual": -60970.0
     },
     {
       "actual": 525000.0,
-      "predicted": 655061.0,
-      "residual": -130061.0
+      "predicted": 651447.0,
+      "residual": -126447.0
     },
     {
       "actual": 525000.0,
-      "predicted": 530049.0,
-      "residual": -5049.0
+      "predicted": 539731.0,
+      "residual": -14731.0
     },
     {
       "actual": 530000.0,
-      "predicted": 646805.0,
-      "residual": -116805.0
+      "predicted": 663548.0,
+      "residual": -133548.0
     },
     {
       "actual": 535000.0,
-      "predicted": 400139.0,
-      "residual": 134861.0
+      "predicted": 415581.0,
+      "residual": 119419.0
     },
     {
       "actual": 540000.0,
-      "predicted": 598939.0,
-      "residual": -58939.0
+      "predicted": 553496.0,
+      "residual": -13496.0
     },
     {
       "actual": 550000.0,
-      "predicted": 544962.0,
-      "residual": 5038.0
+      "predicted": 568467.0,
+      "residual": -18467.0
     },
     {
       "actual": 550000.0,
-      "predicted": 446938.0,
-      "residual": 103062.0
+      "predicted": 429486.0,
+      "residual": 120514.0
     },
     {
       "actual": 550000.0,
-      "predicted": 521100.0,
-      "residual": 28900.0
+      "predicted": 584681.0,
+      "residual": -34681.0
     },
     {
       "actual": 550000.0,
-      "predicted": 721714.0,
-      "residual": -171714.0
+      "predicted": 694468.0,
+      "residual": -144468.0
     },
     {
       "actual": 550000.0,
-      "predicted": 569816.0,
-      "residual": -19816.0
+      "predicted": 576475.0,
+      "residual": -26475.0
     },
     {
       "actual": 560000.0,
-      "predicted": 484359.0,
-      "residual": 75641.0
+      "predicted": 512967.0,
+      "residual": 47033.0
     },
     {
       "actual": 570000.0,
-      "predicted": 547602.0,
-      "residual": 22398.0
+      "predicted": 548135.0,
+      "residual": 21865.0
     },
     {
       "actual": 570000.0,
-      "predicted": 605667.0,
-      "residual": -35667.0
+      "predicted": 607823.0,
+      "residual": -37823.0
     },
     {
       "actual": 575000.0,
-      "predicted": 675065.0,
-      "residual": -100065.0
+      "predicted": 655415.0,
+      "residual": -80415.0
     },
     {
       "actual": 580000.0,
-      "predicted": 533756.0,
-      "residual": 46244.0
+      "predicted": 550638.0,
+      "residual": 29362.0
     },
     {
       "actual": 585000.0,
-      "predicted": 604318.0,
-      "residual": -19318.0
+      "predicted": 625880.0,
+      "residual": -40880.0
     },
     {
       "actual": 590000.0,
-      "predicted": 669503.0,
-      "residual": -79503.0
+      "predicted": 688012.0,
+      "residual": -98012.0
     },
     {
       "actual": 599000.0,
-      "predicted": 606031.0,
-      "residual": -7031.0
+      "predicted": 599514.0,
+      "residual": -514.0
     },
     {
       "actual": 600000.0,
-      "predicted": 551210.0,
-      "residual": 48790.0
+      "predicted": 534531.0,
+      "residual": 65469.0
     },
     {
       "actual": 600000.0,
-      "predicted": 748390.0,
-      "residual": -148390.0
+      "predicted": 704073.0,
+      "residual": -104073.0
     },
     {
       "actual": 600000.0,
-      "predicted": 670784.0,
-      "residual": -70784.0
+      "predicted": 693756.0,
+      "residual": -93756.0
     },
     {
       "actual": 600000.0,
-      "predicted": 643250.0,
-      "residual": -43250.0
+      "predicted": 608282.0,
+      "residual": -8282.0
     },
     {
       "actual": 600000.0,
-      "predicted": 610259.0,
-      "residual": -10259.0
+      "predicted": 638689.0,
+      "residual": -38689.0
     },
     {
       "actual": 605000.0,
-      "predicted": 656907.0,
-      "residual": -51907.0
+      "predicted": 678747.0,
+      "residual": -73747.0
     },
     {
       "actual": 611000.0,
-      "predicted": 627754.0,
-      "residual": -16754.0
+      "predicted": 615115.0,
+      "residual": -4115.0
     },
     {
       "actual": 620000.0,
-      "predicted": 652112.0,
-      "residual": -32112.0
+      "predicted": 644753.0,
+      "residual": -24753.0
     },
     {
       "actual": 625000.0,
-      "predicted": 680785.0,
-      "residual": -55785.0
+      "predicted": 682667.0,
+      "residual": -57667.0
     },
     {
       "actual": 625000.0,
-      "predicted": 738824.0,
-      "residual": -113824.0
+      "predicted": 770544.0,
+      "residual": -145544.0
     },
     {
       "actual": 625000.0,
-      "predicted": 575313.0,
-      "residual": 49687.0
+      "predicted": 569324.0,
+      "residual": 55676.0
     },
     {
       "actual": 640000.0,
-      "predicted": 986601.0,
-      "residual": -346601.0
+      "predicted": 1010409.0,
+      "residual": -370409.0
     },
     {
       "actual": 650000.0,
-      "predicted": 640158.0,
-      "residual": 9842.0
+      "predicted": 649781.0,
+      "residual": 219.0
     },
     {
       "actual": 650000.0,
-      "predicted": 769587.0,
-      "residual": -119587.0
+      "predicted": 745063.0,
+      "residual": -95063.0
     },
     {
       "actual": 650000.0,
-      "predicted": 715676.0,
-      "residual": -65676.0
+      "predicted": 716099.0,
+      "residual": -66099.0
     },
     {
       "actual": 650000.0,
-      "predicted": 533357.0,
-      "residual": 116643.0
+      "predicted": 541770.0,
+      "residual": 108230.0
     },
     {
       "actual": 650000.0,
-      "predicted": 450041.0,
-      "residual": 199959.0
+      "predicted": 428059.0,
+      "residual": 221941.0
     },
     {
       "actual": 660000.0,
-      "predicted": 726416.0,
-      "residual": -66416.0
+      "predicted": 702760.0,
+      "residual": -42760.0
     },
     {
       "actual": 675000.0,
-      "predicted": 562630.0,
-      "residual": 112370.0
+      "predicted": 570095.0,
+      "residual": 104905.0
     },
     {
       "actual": 675000.0,
-      "predicted": 696750.0,
-      "residual": -21750.0
+      "predicted": 710877.0,
+      "residual": -35877.0
     },
     {
       "actual": 680000.0,
-      "predicted": 665084.0,
-      "residual": 14916.0
+      "predicted": 660926.0,
+      "residual": 19074.0
     },
     {
       "actual": 695000.0,
-      "predicted": 552099.0,
-      "residual": 142901.0
+      "predicted": 558833.0,
+      "residual": 136167.0
     },
     {
       "actual": 700000.0,
-      "predicted": 785125.0,
-      "residual": -85125.0
+      "predicted": 784384.0,
+      "residual": -84384.0
     },
     {
       "actual": 700000.0,
-      "predicted": 517801.0,
-      "residual": 182199.0
+      "predicted": 537102.0,
+      "residual": 162898.0
     },
     {
       "actual": 700000.0,
-      "predicted": 620852.0,
-      "residual": 79148.0
+      "predicted": 622854.0,
+      "residual": 77146.0
     },
     {
       "actual": 700000.0,
-      "predicted": 563476.0,
-      "residual": 136524.0
+      "predicted": 583985.0,
+      "residual": 116015.0
     },
     {
       "actual": 700000.0,
-      "predicted": 648700.0,
-      "residual": 51300.0
+      "predicted": 660443.0,
+      "residual": 39557.0
     },
     {
       "actual": 715000.0,
-      "predicted": 581555.0,
-      "residual": 133445.0
+      "predicted": 593966.0,
+      "residual": 121034.0
     },
     {
       "actual": 725000.0,
-      "predicted": 876246.0,
-      "residual": -151246.0
+      "predicted": 873362.0,
+      "residual": -148362.0
     },
     {
       "actual": 740000.0,
-      "predicted": 724812.0,
-      "residual": 15188.0
+      "predicted": 710089.0,
+      "residual": 29911.0
     },
     {
       "actual": 750000.0,
-      "predicted": 628405.0,
-      "residual": 121595.0
+      "predicted": 630779.0,
+      "residual": 119221.0
     },
     {
       "actual": 750000.0,
-      "predicted": 737403.0,
-      "residual": 12597.0
+      "predicted": 749660.0,
+      "residual": 340.0
     },
     {
       "actual": 750000.0,
-      "predicted": 833563.0,
-      "residual": -83563.0
+      "predicted": 885335.0,
+      "residual": -135335.0
     },
     {
       "actual": 750000.0,
-      "predicted": 871049.0,
-      "residual": -121049.0
+      "predicted": 846858.0,
+      "residual": -96858.0
     },
     {
       "actual": 765000.0,
-      "predicted": 719564.0,
-      "residual": 45436.0
+      "predicted": 716102.0,
+      "residual": 48898.0
     },
     {
       "actual": 775000.0,
-      "predicted": 595833.0,
-      "residual": 179167.0
+      "predicted": 589683.0,
+      "residual": 185317.0
     },
     {
       "actual": 780000.0,
-      "predicted": 661841.0,
-      "residual": 118159.0
+      "predicted": 649970.0,
+      "residual": 130030.0
     },
     {
       "actual": 800000.0,
-      "predicted": 717995.0,
-      "residual": 82005.0
+      "predicted": 672135.0,
+      "residual": 127865.0
     },
     {
       "actual": 800000.0,
-      "predicted": 904267.0,
-      "residual": -104267.0
+      "predicted": 900577.0,
+      "residual": -100577.0
     },
     {
       "actual": 810000.0,
-      "predicted": 706189.0,
-      "residual": 103811.0
+      "predicted": 676028.0,
+      "residual": 133972.0
     },
     {
       "actual": 819999.0,
-      "predicted": 688462.0,
-      "residual": 131537.0
+      "predicted": 704503.0,
+      "residual": 115496.0
     },
     {
       "actual": 825000.0,
-      "predicted": 784622.0,
-      "residual": 40378.0
+      "predicted": 804305.0,
+      "residual": 20695.0
     },
     {
       "actual": 833000.0,
-      "predicted": 917501.0,
-      "residual": -84501.0
+      "predicted": 946745.0,
+      "residual": -113745.0
     },
     {
       "actual": 850000.0,
-      "predicted": 1014092.0,
-      "residual": -164092.0
+      "predicted": 990635.0,
+      "residual": -140635.0
     },
     {
       "actual": 850000.0,
-      "predicted": 925460.0,
-      "residual": -75460.0
+      "predicted": 824894.0,
+      "residual": 25106.0
     },
     {
       "actual": 850000.0,
-      "predicted": 643833.0,
-      "residual": 206167.0
+      "predicted": 626446.0,
+      "residual": 223554.0
     },
     {
       "actual": 880000.0,
-      "predicted": 849490.0,
-      "residual": 30510.0
+      "predicted": 866395.0,
+      "residual": 13605.0
     },
     {
       "actual": 900000.0,
-      "predicted": 658654.0,
-      "residual": 241346.0
+      "predicted": 649748.0,
+      "residual": 250252.0
     },
     {
       "actual": 900000.0,
-      "predicted": 899999.0,
-      "residual": 1.0
+      "predicted": 904520.0,
+      "residual": -4520.0
     },
     {
       "actual": 917500.0,
-      "predicted": 788094.0,
-      "residual": 129406.0
+      "predicted": 890232.0,
+      "residual": 27268.0
     },
     {
       "actual": 950000.0,
-      "predicted": 829422.0,
-      "residual": 120578.0
+      "predicted": 840541.0,
+      "residual": 109459.0
     },
     {
       "actual": 950000.0,
-      "predicted": 957443.0,
-      "residual": -7443.0
+      "predicted": 1043662.0,
+      "residual": -93662.0
     },
     {
       "actual": 950000.0,
-      "predicted": 995298.0,
-      "residual": -45298.0
+      "predicted": 1006192.0,
+      "residual": -56192.0
     },
     {
       "actual": 990000.0,
-      "predicted": 1033884.0,
-      "residual": -43884.0
+      "predicted": 964455.0,
+      "residual": 25545.0
     },
     {
       "actual": 1000000.0,
-      "predicted": 1410232.0,
-      "residual": -410232.0
+      "predicted": 1391573.0,
+      "residual": -391573.0
     },
     {
       "actual": 1050000.0,
-      "predicted": 714398.0,
-      "residual": 335602.0
+      "predicted": 741851.0,
+      "residual": 308149.0
     },
     {
       "actual": 1080000.0,
-      "predicted": 1044130.0,
-      "residual": 35870.0
+      "predicted": 1120692.0,
+      "residual": -40692.0
     },
     {
       "actual": 1110000.0,
-      "predicted": 1023340.0,
-      "residual": 86660.0
+      "predicted": 993644.0,
+      "residual": 116356.0
     },
     {
       "actual": 1200000.0,
-      "predicted": 1113816.0,
-      "residual": 86184.0
+      "predicted": 1161860.0,
+      "residual": 38140.0
     },
     {
       "actual": 1300000.0,
-      "predicted": 1413357.0,
-      "residual": -113357.0
+      "predicted": 1415771.0,
+      "residual": -115771.0
     },
     {
       "actual": 1300000.0,
-      "predicted": 921282.0,
-      "residual": 378718.0
+      "predicted": 880295.0,
+      "residual": 419705.0
     },
     {
       "actual": 1400000.0,
-      "predicted": 1599681.0,
-      "residual": -199681.0
+      "predicted": 1523963.0,
+      "residual": -123963.0
     },
     {
       "actual": 1500000.0,
-      "predicted": 1105427.0,
-      "residual": 394573.0
+      "predicted": 1144353.0,
+      "residual": 355647.0
     },
     {
       "actual": 1600000.0,
-      "predicted": 1963055.0,
-      "residual": -363055.0
+      "predicted": 2056078.0,
+      "residual": -456078.0
     },
     {
       "actual": 1700000.0,
-      "predicted": 1533639.0,
-      "residual": 166361.0
+      "predicted": 1590073.0,
+      "residual": 109927.0
     },
     {
       "actual": 1800000.0,
-      "predicted": 2322468.0,
-      "residual": -522468.0
+      "predicted": 2356645.0,
+      "residual": -556645.0
     },
     {
       "actual": 1850000.0,
-      "predicted": 1975882.0,
-      "residual": -125882.0
+      "predicted": 2088209.0,
+      "residual": -238209.0
     },
     {
       "actual": 2000000.0,
-      "predicted": 1368323.0,
-      "residual": 631677.0
+      "predicted": 1306420.0,
+      "residual": 693580.0
     },
     {
       "actual": 2475000.0,
-      "predicted": 3468720.0,
-      "residual": -993720.0
+      "predicted": 3437416.0,
+      "residual": -962416.0
     },
     {
       "actual": 2700000.0,
-      "predicted": 2752764.0,
-      "residual": -52764.0
+      "predicted": 2838253.0,
+      "residual": -138253.0
     },
     {
       "actual": 3000000.0,
-      "predicted": 3169929.0,
-      "residual": -169929.0
+      "predicted": 3060591.0,
+      "residual": -60591.0
     },
     {
       "actual": 3790000.0,
-      "predicted": 3485546.0,
-      "residual": 304454.0
+      "predicted": 3753341.0,
+      "residual": 36659.0
     },
     {
       "actual": 7200000.0,
-      "predicted": 5698212.0,
-      "residual": 1501788.0
+      "predicted": 5227728.0,
+      "residual": 1972272.0
     }
   ],
   "residual_distribution": [
     {
       "bin": "-60% to -55%",
       "midpoint": -57.5,
-      "count": 34
+      "count": 37
     },
     {
       "bin": "-55% to -50%",
       "midpoint": -52.5,
-      "count": 5
+      "count": 3
     },
     {
       "bin": "-50% to -45%",
       "midpoint": -47.5,
-      "count": 6
+      "count": 7
     },
     {
       "bin": "-45% to -40%",
       "midpoint": -42.5,
-      "count": 17
+      "count": 13
     },
     {
       "bin": "-40% to -35%",
       "midpoint": -37.5,
-      "count": 19
+      "count": 16
     },
     {
       "bin": "-35% to -30%",
       "midpoint": -32.5,
-      "count": 32
+      "count": 27
     },
     {
       "bin": "-30% to -25%",
       "midpoint": -27.5,
-      "count": 25
+      "count": 33
     },
     {
       "bin": "-25% to -20%",
       "midpoint": -22.5,
-      "count": 49
+      "count": 56
     },
     {
       "bin": "-20% to -15%",
       "midpoint": -17.5,
-      "count": 89
+      "count": 86
     },
     {
       "bin": "-15% to -10%",
       "midpoint": -12.5,
-      "count": 99
+      "count": 89
     },
     {
       "bin": "-10% to -5%",
       "midpoint": -7.5,
-      "count": 132
+      "count": 144
     },
     {
       "bin": "-5% to +0%",
       "midpoint": -2.5,
-      "count": 175
+      "count": 167
     },
     {
       "bin": "+0% to +5%",
       "midpoint": 2.5,
-      "count": 163
+      "count": 181
     },
     {
       "bin": "+5% to +10%",
       "midpoint": 7.5,
-      "count": 148
+      "count": 158
     },
     {
       "bin": "+10% to +15%",
       "midpoint": 12.5,
-      "count": 110
+      "count": 100
     },
     {
       "bin": "+15% to +20%",
       "midpoint": 17.5,
-      "count": 92
+      "count": 86
     },
     {
       "bin": "+20% to +25%",
       "midpoint": 22.5,
-      "count": 44
+      "count": 46
     },
     {
       "bin": "+25% to +30%",
       "midpoint": 27.5,
-      "count": 46
+      "count": 31
     },
     {
       "bin": "+30% to +35%",
       "midpoint": 32.5,
-      "count": 21
+      "count": 23
     },
     {
       "bin": "+35% to +40%",
       "midpoint": 37.5,
-      "count": 14
+      "count": 18
     },
     {
       "bin": "+40% to +45%",
@@ -1605,12 +1612,12 @@
     {
       "bin": "+45% to +50%",
       "midpoint": 47.5,
-      "count": 4
+      "count": 6
     },
     {
       "bin": "+50% to +55%",
       "midpoint": 52.5,
-      "count": 4
+      "count": 1
     },
     {
       "bin": "+55% to +60%",
@@ -1622,85 +1629,85 @@
     {
       "key": "vehicle_age",
       "feature": "Vehicle Age",
-      "importance": 0.30162,
-      "importance_pct": 32.86,
+      "importance": 0.32673,
+      "importance_pct": 34.99,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "car_model",
       "feature": "Car Model",
-      "importance": 0.29026,
-      "importance_pct": 31.62,
+      "importance": 0.18391,
+      "importance_pct": 19.69,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "max_power_and_torque",
       "feature": "Max Power & Torque",
-      "importance": 0.14601,
-      "importance_pct": 15.91,
+      "importance": 0.16866,
+      "importance_pct": 18.06,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "engine_capacity_(cc)",
       "feature": "Engine Capacity (CC)",
-      "importance": 0.04479,
-      "importance_pct": 4.88,
-      "method": "Grouped Test-Set TreeSHAP (log-price space)"
-    },
-    {
-      "key": "kilometers_driven_and_usage",
-      "feature": "Kilometers Driven & Usage",
-      "importance": 0.03767,
-      "importance_pct": 4.1,
+      "importance": 0.05546,
+      "importance_pct": 5.94,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "car_brand_and_segment",
       "feature": "Car Brand & Segment",
-      "importance": 0.03086,
-      "importance_pct": 3.36,
+      "importance": 0.0482,
+      "importance_pct": 5.16,
+      "method": "Grouped Test-Set TreeSHAP (log-price space)"
+    },
+    {
+      "key": "kilometers_driven_and_usage",
+      "feature": "Kilometers Driven & Usage",
+      "importance": 0.04663,
+      "importance_pct": 4.99,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "previous_owners",
       "feature": "Previous Owners",
-      "importance": 0.03,
-      "importance_pct": 3.27,
-      "method": "Grouped Test-Set TreeSHAP (log-price space)"
-    },
-    {
-      "key": "transmission",
-      "feature": "Transmission",
-      "importance": 0.01374,
-      "importance_pct": 1.5,
+      "importance": 0.03949,
+      "importance_pct": 4.23,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "fuel_type",
       "feature": "Fuel Type",
-      "importance": 0.01109,
-      "importance_pct": 1.21,
+      "importance": 0.0256,
+      "importance_pct": 2.74,
+      "method": "Grouped Test-Set TreeSHAP (log-price space)"
+    },
+    {
+      "key": "transmission",
+      "feature": "Transmission",
+      "importance": 0.0175,
+      "importance_pct": 1.87,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "mileage_(kmpl)",
       "feature": "Mileage (kmpl)",
-      "importance": 0.00595,
-      "importance_pct": 0.65,
+      "importance": 0.00926,
+      "importance_pct": 0.99,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "seating_capacity",
       "feature": "Seating Capacity",
-      "importance": 0.00345,
-      "importance_pct": 0.38,
+      "importance": 0.00886,
+      "importance_pct": 0.95,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "seller_type",
       "feature": "Seller Type",
-      "importance": 0.00246,
-      "importance_pct": 0.27,
+      "importance": 0.00361,
+      "importance_pct": 0.39,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     }
   ]

@@ -28,6 +28,28 @@ ANALYTICS_PATH = SAVED_MODEL_DIR / "analytics_summary.json"
 MIN_MODEL_RECORDS_FOR_BENCHMARK = 15
 MIN_COMPARABLE_YEAR_RECORDS = 10
 
+OWNER_HIERARCHY = [
+    "First Owner",
+    "Second Owner",
+    "Third Owner",
+    "Fourth & Above Owner",
+]
+
+OWNER_EXPLANATIONS = {
+    "First Owner": (
+        "First Owner: Highest resale attractiveness and buyer confidence with complete single-owner service history."
+    ),
+    "Second Owner": (
+        "Second Owner: Additional ownership-related depreciation due to transfer history and perceived wear risk."
+    ),
+    "Third Owner": (
+        "Third Owner: Higher resale depreciation as multiple ownership transfers narrow the pool of retail buyers."
+    ),
+    "Fourth & Above Owner": (
+        "Fourth & Above Owner: Further reduction in buyer confidence and resale attractiveness compared to earlier owners."
+    ),
+}
+
 
 class PricePredictor:
     """Singleton-friendly predictor loading exported ML pipeline and calibration metadata."""
@@ -262,9 +284,12 @@ class PricePredictor:
         }
 
     def _compute_model_counterfactuals(
-        self, base_payload: dict[str, Any], predicted_price: float
+        self,
+        base_payload: dict[str, Any],
+        predicted_price: float,
+        owner_detail: dict[str, Any],
     ) -> dict[str, Any]:
-        """Compute one-feature-at-a-time ML sensitivities, SHAP weights, and depreciation."""
+        """Compute single-feature sensitivities, owner comparison table, and depreciation."""
         assert self.engine is not None
         current_year = get_current_year()
         dataset_summary = self.analytics.get("dataset_summary", {})
@@ -316,8 +341,11 @@ class PricePredictor:
                 },
             ),
         ]
+        # Add all 4 ownership scenarios for transparent comparison table
+        for own_opt in OWNER_HIERARCHY:
+            scenarios.append((f"owner_{own_opt}", {**full_base, "owner": own_opt}))
 
-        batch_preds = self.engine.predict_batch(
+        batch_preds, _ = self.engine.predict_with_owner_calibration(
             [p for _, p in scenarios], active_year=current_year
         )
         pred_map = {name: float(val) for (name, _), val in zip(scenarios, batch_preds)}
@@ -348,6 +376,51 @@ class PricePredictor:
         avg_km_yr = round(float(base_payload["km_driven"]) / max(1, car_age), 0)
         shap_weights = self._get_shap_weight_lookup()
 
+        # Ownership comparison table & deduction vs First Owner
+        first_owner_price = round(pred_map["owner_First Owner"], 0)
+        owner_comparison = []
+        for own_opt in OWNER_HIERARCHY:
+            own_price = round(pred_map[f"owner_{own_opt}"], 0)
+            diff_inr = round(own_price - first_owner_price, 0)
+            diff_pct = (
+                round((diff_inr / first_owner_price) * 100.0, 1)
+                if first_owner_price > 0
+                else 0.0
+            )
+            owner_comparison.append(
+                {
+                    "owner": own_opt,
+                    "predicted_price": own_price,
+                    "difference_from_first_inr": diff_inr,
+                    "difference_from_first_pct": diff_pct,
+                    "is_selected": own_opt == base_payload["owner"],
+                }
+            )
+
+        deduction_from_first_inr = round(first_owner_price - predicted_price, 0)
+        deduction_from_first_pct = (
+            round((deduction_from_first_inr / first_owner_price) * 100.0, 1)
+            if first_owner_price > 0
+            else 0.0
+        )
+
+        ownership_insights = {
+            "selected_owner": base_payload["owner"],
+            "first_owner_price": first_owner_price,
+            "deduction_from_first_inr": deduction_from_first_inr,
+            "deduction_from_first_pct": deduction_from_first_pct,
+            "raw_ml_owner_deduction_inr": owner_detail.get("raw_ml_deduction_inr", 0.0),
+            "calibrated_incremental_adjustment_inr": owner_detail.get(
+                "incremental_adjustment_inr", 0.0
+            ),
+            "value_segment_tier": owner_detail.get("tier"),
+            "effective_retention_pct": round(
+                float(owner_detail.get("effective_retention", 1.0)) * 100.0, 1
+            ),
+            "explanation": OWNER_EXPLANATIONS.get(base_payload["owner"], ""),
+            "comparison_table": owner_comparison,
+        }
+
         # Generate grounded plain-English statements derived strictly from actual model sensitivities
         age_summary = (
             f"Vehicle age ({car_age} years) reduced the estimated value by ₹{abs(int(age_delta)):,} relative to a {baseline_year} model year."
@@ -359,13 +432,15 @@ class PricePredictor:
             if km_delta >= 0
             else f"Higher kilometres driven ({int(base_payload['km_driven']):,} km vs {int(median_km):,} km market median) reduced the valuation by ₹{abs(int(km_delta)):,}."
         )
-        owner_summary = (
-            f"First ownership positively influenced the valuation (+₹{abs(int(owner_delta)):,} vs Second Owner)."
-            if base_payload["owner"] == "First Owner" and owner_delta >= 0
-            else f"Ownership history ({base_payload['owner']}) reduced the valuation by ₹{abs(int(owner_delta)):,} relative to First Owner."
-            if owner_delta < 0
-            else f"Ownership history ({base_payload['owner']}) shifted the model valuation by {'+' if owner_delta >= 0 else '-'}₹{abs(int(owner_delta)):,}."
-        )
+        if base_payload["owner"] == "First Owner":
+            owner_summary = (
+                f"First ownership positively influenced the valuation (+₹{abs(int(owner_delta)):,} vs Second Owner)."
+            )
+        else:
+            owner_summary = (
+                f"{base_payload['owner']} reduced the valuation by ₹{abs(int(deduction_from_first_inr)):,} "
+                f"(-{deduction_from_first_pct:.1f}%) compared to an identical First Owner vehicle."
+            )
         trans_summary = (
             f"Fuel type ({base_payload['fuel']}) and {base_payload['transmission']} transmission affected the market valuation ({'+' if trans_delta >= 0 else '-'}₹{abs(int(trans_delta)):,} vs {alt_trans})."
         )
@@ -416,11 +491,11 @@ class PricePredictor:
                 "value": base_payload["owner"],
                 "impact_inr": owner_delta,
                 "shap_weight_pct": shap_weights.get("Previous Owners"),
-                "direction": "positive" if owner_delta > 0 else ("negative" if owner_delta < 0 else "neutral"),
+                "direction": "positive" if base_payload["owner"] == "First Owner" else "negative",
                 "summary": owner_summary,
                 "detail": (
-                    f"Single-feature change: comparing {base_payload['owner']} vs {alt_owner} shifts the model prediction by "
-                    f"{'+' if owner_delta >= 0 else '-'}₹{abs(int(owner_delta)):,}."
+                    f"Single-feature change (with segment-calibrated ownership depreciation): comparing {base_payload['owner']} vs "
+                    f"{alt_owner} shifts the valuation by {'+' if owner_delta >= 0 else '-'}₹{abs(int(owner_delta)):,}."
                 ),
             },
             {
@@ -459,20 +534,23 @@ class PricePredictor:
                     get_brand_category(base_payload["brand"]), []
                 ),
             },
+            "ownership_insights": ownership_insights,
             "factors": factors,
             "specs_used": used_specs,
             "summary_bullets": [age_summary, km_summary, owner_summary, trans_summary],
         }
 
     def predict(self, payload: dict[str, Any]) -> dict[str, Any]:
-        """Validate vehicle inputs, run ML inference, and assemble full valuation insights."""
+        """Validate vehicle inputs, run ML + owner-calibrated inference, and assemble insights."""
         assert self.engine is not None
         self.validate_vehicle_inputs(payload)
 
         current_year = get_current_year()
-        raw_pred = float(
-            self.engine.predict_batch([payload], active_year=current_year)[0]
+        pred_arr, details = self.engine.predict_with_owner_calibration(
+            [payload], active_year=current_year
         )
+        raw_pred = float(pred_arr[0])
+        owner_detail = details[0]
         predicted_price = round(raw_pred, 0)
 
         conf = self.metrics.get("conformal_interval", {})
@@ -482,7 +560,9 @@ class PricePredictor:
         price_low = round(max(25000.0, raw_pred * math.exp(low_q)), 0)
         price_high = round(raw_pred * math.exp(high_q), 0)
 
-        insights = self._compute_model_counterfactuals(payload, predicted_price)
+        insights = self._compute_model_counterfactuals(
+            payload, predicted_price, owner_detail
+        )
         car_age = insights["depreciation"]["car_age_years"]
 
         benchmark = self._compute_reliable_market_benchmark(
@@ -515,7 +595,7 @@ class PricePredictor:
             f"{payload['model']} ({car_age} years old, {int(payload['km_driven']):,} km, "
             f"{payload['fuel']}, {payload['transmission']}, {payload['owner']}) could potentially "
             f"be sold in the used-car market, based on the trained {self.metrics.get('best_model', 'ML')} "
-            f"model (Test R² = {self.metrics['models'][0]['r2']:.3f})."
+            f"model (Test R² = {self.metrics['models'][0]['r2']:.3f}) with calibrated ownership depreciation."
         )
 
         return {
@@ -536,6 +616,7 @@ class PricePredictor:
             "market_model_benchmark": benchmark,
             "market_model_median_price": benchmark["median_price"] if benchmark else None,
             "reliability": reliability,
+            "ownership_insights": insights["ownership_insights"],
             "depreciation": insights["depreciation"],
             "factors": insights["factors"],
             "summary_bullets": insights["summary_bullets"],

@@ -739,6 +739,20 @@ def train_and_save() -> dict[str, Any]:
     print(f"Exported {light_path} | Max test parity diff vs joblib: ₹{max_diff:.6f}")
     assert max_diff < 1.0, f"Light inference parity drift too high: {max_diff}"
 
+    # Validate calibrated owner-adjustment pipeline on unseen test set
+    cal_test_preds, _ = light_engine.predict_with_owner_calibration(
+        test_rows_dicts, active_year=get_current_year()
+    )
+    cal_metrics = compute_regression_metrics(y_test, cal_test_preds)
+    cal_conformal = validate_conformal_interval(
+        y_test, cal_test_preds, raw_conformal, tolerance_pct=6.0
+    )
+    print(
+        f"Calibrated owner-adjusted test metrics: R2={cal_metrics['r2']:.4f} | "
+        f"MAE=₹{cal_metrics['mae']:,.0f} | RMSE=₹{cal_metrics['rmse']:,.0f} | "
+        f"80% CI coverage={cal_conformal['empirical_test_coverage_pct']}%"
+    )
+
     # Save diagnostic plots
     save_diagnostic_plots(
         y_test=y_test,
@@ -762,7 +776,8 @@ def train_and_save() -> dict[str, Any]:
         "best_model": best_model_name,
         "train_samples": int(len(X_train)),
         "test_samples": int(len(X_test)),
-        "conformal_interval": conformal_stats,
+        "conformal_interval": cal_conformal,
+        "calibrated_owner_test_metrics": cal_metrics,
         "models": model_results,
         "actual_vs_predicted": actual_vs_pred_points,
         "residual_distribution": residual_distribution,

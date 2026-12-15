@@ -131,9 +131,98 @@ OWNER_RANK_MAP = {
 OWNERSHIP_CATEGORY_MAP = {
     "First Owner": "First",
     "Second Owner": "Second",
-    "Third Owner": "Third & Above",
-    "Fourth & Above Owner": "Third & Above",
+    "Third Owner": "Third",
+    "Fourth & Above Owner": "Fourth & Above",
 }
+
+
+# Value- and segment-aware ownership retention targets calibrated from CarDekho market
+# segments without double-counting the ownership effect already learned by the base ML model.
+OWNER_RETENTION_TARGETS = {
+    "entry_budget": {  # First-owner valuation < ₹5,00,000
+        "First Owner": 1.00,
+        "Second Owner": 0.92,
+        "Third Owner": 0.85,
+        "Fourth & Above Owner": 0.78,
+    },
+    "compact_budget": {  # Budget brand, ₹5,00,000 <= First-owner < ₹10,00,000
+        "First Owner": 1.00,
+        "Second Owner": 0.88,
+        "Third Owner": 0.80,
+        "Fourth & Above Owner": 0.72,
+    },
+    "mid_range_compact": {  # Mid-Range brand, First-owner < ₹10,00,000
+        "First Owner": 1.00,
+        "Second Owner": 0.85,
+        "Third Owner": 0.76,
+        "Fourth & Above Owner": 0.68,
+    },
+    "higher_mid_suv": {  # ₹10,00,000 <= First-owner < ₹22,00,000 (e.g. Creta, Innova, Fortuner)
+        "First Owner": 1.00,
+        "Second Owner": 0.845,
+        "Third Owner": 0.76,
+        "Fourth & Above Owner": 0.68,
+    },
+    "luxury": {  # Luxury brand or >= ₹22,00,000 (anchored to CarDekho 15L+ -9.1% matched ratio)
+        "First Owner": 1.00,
+        "Second Owner": 0.909,
+        "Third Owner": 0.83,
+        "Fourth & Above Owner": 0.75,
+    },
+}
+
+
+def resolve_owner_tier(brand: str, first_owner_price: float) -> str:
+    """Classify vehicle into a market-value + brand-segment tier for ownership retention."""
+    seg = get_brand_category(brand)
+    if seg == "Luxury" or first_owner_price >= 2200000.0:
+        return "luxury"
+    if first_owner_price >= 1000000.0:
+        return "higher_mid_suv"
+    if seg == "Mid-Range":
+        return "mid_range_compact"
+    if first_owner_price >= 500000.0:
+        return "compact_budget"
+    return "entry_budget"
+
+
+def apply_calibrated_owner_adjustment(
+    p_first: float, p_raw: float, brand: str, owner: str
+) -> dict[str, float | str]:
+    """Apply value- & segment-aware ownership retention without double-counting ML deduction."""
+    p_first_safe = max(float(p_first), 1.0)
+    p_raw_safe = max(float(p_raw), 0.0)
+    tier = resolve_owner_tier(brand, p_first_safe)
+    target_ret = float(OWNER_RETENTION_TARGETS[tier].get(owner, 1.0))
+
+    if owner == "First Owner":
+        return {
+            "adjusted_price": round(p_first_safe, 0),
+            "tier": tier,
+            "target_retention": 1.0,
+            "raw_ml_retention": 1.0,
+            "effective_retention": 1.0,
+            "raw_ml_deduction_inr": 0.0,
+            "incremental_adjustment_inr": 0.0,
+        }
+
+    # Cap raw retention <= 1.0 (avoid noisy upward inversion), then take tighter of raw vs target
+    # so we NEVER double-count what XGBoost already deducted.
+    raw_ret = min(1.0, p_raw_safe / p_first_safe)
+    eff_ret = min(raw_ret, target_ret)
+    adjusted = round(p_first_safe * eff_ret, 0)
+    raw_deduction = round(max(0.0, p_first_safe - p_raw_safe), 0)
+    incremental = round(adjusted - min(p_first_safe, p_raw_safe), 0)
+
+    return {
+        "adjusted_price": adjusted,
+        "tier": tier,
+        "target_retention": round(target_ret, 4),
+        "raw_ml_retention": round(raw_ret, 4),
+        "effective_retention": round(eff_ret, 4),
+        "raw_ml_deduction_inr": raw_deduction,
+        "incremental_adjustment_inr": incremental,
+    }
 
 
 def get_brand_category(brand: str) -> str:
@@ -429,3 +518,33 @@ class LightInferenceEngine:
             raise ValueError(f"Unsupported light model kind: {kind}")
 
         return np.maximum(0.0, np.expm1(preds_log))
+
+    def predict_with_owner_calibration(
+        self, rows: list[dict[str, Any]], active_year: int
+    ) -> tuple[np.ndarray, list[dict[str, Any]]]:
+        """Run ML model and apply non-double-counting segment owner depreciation adjustment."""
+        first_rows = [{**r, "owner": "First Owner"} for r in rows]
+        combined = first_rows + rows
+        all_preds = self.predict_batch(combined, active_year=active_year)
+        n = len(rows)
+        p_first_arr = all_preds[:n]
+        p_raw_arr = all_preds[n:]
+
+        adjusted = np.zeros(n, dtype=float)
+        details: list[dict[str, Any]] = []
+        for i, r in enumerate(rows):
+            info = apply_calibrated_owner_adjustment(
+                p_first=float(p_first_arr[i]),
+                p_raw=float(p_raw_arr[i]),
+                brand=str(r["brand"]),
+                owner=str(r["owner"]),
+            )
+            adjusted[i] = float(info["adjusted_price"])
+            details.append(
+                {
+                    **info,
+                    "first_owner_price": round(float(p_first_arr[i]), 0),
+                    "raw_ml_price": round(float(p_raw_arr[i]), 0),
+                }
+            )
+        return adjusted, details
