@@ -428,24 +428,28 @@
   "owner_vs_price": [
     {
       "owner": "First Owner",
+      "owner_code": 0,
       "avg_price": 616986.0,
       "median_price": 500000.0,
       "count": 4082
     },
     {
       "owner": "Second Owner",
+      "owner_code": 1,
       "avg_price": 388280.0,
       "median_price": 310000.0,
       "count": 1905
     },
     {
       "owner": "Third Owner",
+      "owner_code": 2,
       "avg_price": 282347.0,
       "median_price": 225000.0,
       "count": 529
     },
     {
       "owner": "Fourth & Above Owner",
+      "owner_code": 3,
       "avg_price": 225238.0,
       "median_price": 170000.0,
       "count": 166
@@ -455,85 +459,85 @@
     {
       "key": "vehicle_age",
       "feature": "Vehicle Age",
-      "importance": 0.32675,
-      "importance_pct": 35.14,
+      "importance": 0.30205,
+      "importance_pct": 32.06,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "car_model",
       "feature": "Car Model",
-      "importance": 0.18169,
-      "importance_pct": 19.54,
+      "importance": 0.29812,
+      "importance_pct": 31.65,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "max_power_and_torque",
       "feature": "Max Power & Torque",
-      "importance": 0.16683,
-      "importance_pct": 17.94,
-      "method": "Grouped Test-Set TreeSHAP (log-price space)"
-    },
-    {
-      "key": "engine_capacity_(cc)",
-      "feature": "Engine Capacity (CC)",
-      "importance": 0.05413,
-      "importance_pct": 5.82,
+      "importance": 0.13628,
+      "importance_pct": 14.47,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "kilometers_driven_and_usage",
       "feature": "Kilometers Driven & Usage",
-      "importance": 0.0492,
-      "importance_pct": 5.29,
+      "importance": 0.04631,
+      "importance_pct": 4.92,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
-      "key": "car_brand_and_segment",
-      "feature": "Car Brand & Segment",
-      "importance": 0.04857,
-      "importance_pct": 5.22,
+      "key": "engine_capacity_(cc)",
+      "feature": "Engine Capacity (CC)",
+      "importance": 0.04383,
+      "importance_pct": 4.65,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "previous_owners",
       "feature": "Previous Owners",
-      "importance": 0.03876,
-      "importance_pct": 4.17,
+      "importance": 0.03309,
+      "importance_pct": 3.51,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
-      "key": "fuel_type",
-      "feature": "Fuel Type",
-      "importance": 0.02571,
-      "importance_pct": 2.76,
+      "key": "car_brand_and_segment",
+      "feature": "Car Brand & Segment",
+      "importance": 0.0322,
+      "importance_pct": 3.42,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "transmission",
       "feature": "Transmission",
-      "importance": 0.01731,
-      "importance_pct": 1.86,
+      "importance": 0.01561,
+      "importance_pct": 1.66,
+      "method": "Grouped Test-Set TreeSHAP (log-price space)"
+    },
+    {
+      "key": "fuel_type",
+      "feature": "Fuel Type",
+      "importance": 0.01519,
+      "importance_pct": 1.61,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "mileage_(kmpl)",
       "feature": "Mileage (kmpl)",
-      "importance": 0.00896,
-      "importance_pct": 0.96,
+      "importance": 0.00983,
+      "importance_pct": 1.04,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "seating_capacity",
       "feature": "Seating Capacity",
-      "importance": 0.00865,
-      "importance_pct": 0.93,
+      "importance": 0.00659,
+      "importance_pct": 0.7,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "seller_type",
       "feature": "Seller Type",
-      "importance": 0.00317,
-      "importance_pct": 0.34,
+      "importance": 0.00291,
+      "importance_pct": 0.31,
       "method": "Grouped Test-Set TreeSHAP (log-price space)"
     }
   ],

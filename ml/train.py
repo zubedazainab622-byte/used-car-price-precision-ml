@@ -24,7 +24,6 @@ from sklearn.model_selection import (
 )
 from sklearn.pipeline import Pipeline
 from sklearn.tree import DecisionTreeRegressor
-from xgboost import XGBRegressor
 
 ML_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = ML_DIR.parent
@@ -42,9 +41,11 @@ from ml.preprocessing import (
     CATEGORICAL_OHE_FEATURES,
     NUMERIC_FEATURES,
     SklearnCatBoostRegressor,
+    SklearnXGBRegressor,
     VehicleSpecImputer,
     build_feature_preprocessor,
     clean_raw_dataset,
+    encode_owner_code,
     engineer_features,
     get_brand_category,
     get_current_year,
@@ -120,12 +121,7 @@ def build_candidate_models() -> list[dict[str, Any]]:
         },
         {
             "name": "XGBoost Regressor",
-            "estimator": XGBRegressor(
-                random_state=42,
-                objective="reg:squarederror",
-                n_jobs=-1,
-                verbosity=0,
-            ),
+            "estimator": SklearnXGBRegressor(random_state=42, enforce_monotonic=True),
             "param_dist": {
                 "regressor__model__n_estimators": [200, 300, 450],
                 "regressor__model__learning_rate": [0.03, 0.05, 0.08, 0.1],
@@ -446,6 +442,7 @@ def build_analytics_summary(
     owner_vs_price = [
         {
             "owner": row["owner"],
+            "owner_code": encode_owner_code(row["owner"]),
             "avg_price": round(float(row["avg_price"]), 0),
             "median_price": round(float(row["median_price"]), 0),
             "count": int(row["count"]),

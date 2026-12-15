@@ -14,10 +14,13 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from ml.light_engine import (
+    OWNER_CODE_MAP,
     LightInferenceEngine,
+    encode_owner_code,
     get_brand_category,
     get_current_year,
     get_valid_year_range,
+    normalize_owner_label,
 )
 
 SAVED_MODEL_DIR = ML_DIR / "saved_model"
@@ -411,6 +414,7 @@ class PricePredictor:
             owner_comparison.append(
                 {
                     "owner": own_opt,
+                    "owner_code": encode_owner_code(own_opt),
                     "predicted_price": own_price,
                     "difference_from_first_inr": diff_inr,
                     "difference_from_first_pct": diff_pct,
@@ -427,6 +431,8 @@ class PricePredictor:
 
         ownership_insights = {
             "selected_owner": base_payload["owner"],
+            "owner_code": encode_owner_code(base_payload["owner"]),
+            "owner_encoding": OWNER_CODE_MAP,
             "first_owner_price": first_owner_price,
             "deduction_from_first_inr": deduction_from_first_inr,
             "deduction_from_first_pct": deduction_from_first_pct,
@@ -564,11 +570,14 @@ class PricePredictor:
     def predict(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Validate vehicle inputs, run ML + owner-calibrated inference, and assemble insights."""
         assert self.engine is not None
-        self.validate_vehicle_inputs(payload)
+        canonical_owner = normalize_owner_label(payload.get("owner", "First Owner"))
+        owner_code = encode_owner_code(canonical_owner)
+        normalized_payload = {**payload, "owner": canonical_owner}
+        self.validate_vehicle_inputs(normalized_payload)
 
         current_year = get_current_year()
         pred_arr, details = self.engine.predict_with_owner_calibration(
-            [payload], active_year=current_year
+            [normalized_payload], active_year=current_year
         )
         raw_pred = float(pred_arr[0])
         owner_detail = details[0]
@@ -582,23 +591,23 @@ class PricePredictor:
         price_high = round(raw_pred * math.exp(high_q), 0)
 
         insights = self._compute_model_counterfactuals(
-            payload, predicted_price, owner_detail
+            normalized_payload, predicted_price, owner_detail
         )
         car_age = insights["depreciation"]["car_age_years"]
 
         benchmark = self._compute_reliable_market_benchmark(
-            payload["brand"], payload["model"], int(payload["year"])
+            normalized_payload["brand"], normalized_payload["model"], int(normalized_payload["year"])
         )
-        reliability = self._assess_reliability(payload)
+        reliability = self._assess_reliability(normalized_payload)
 
         catalog = self.analytics.get("catalog", {})
-        brand_info = catalog.get(payload["brand"], {})
-        model_info = brand_info.get("models", {}).get(payload["model"], {})
+        brand_info = catalog.get(normalized_payload["brand"], {})
+        model_info = brand_info.get("models", {}).get(normalized_payload["model"], {})
 
         brand_model_insights = {
-            "brand": payload["brand"],
-            "model": payload["model"],
-            "brand_category": get_brand_category(payload["brand"]),
+            "brand": normalized_payload["brand"],
+            "model": normalized_payload["model"],
+            "brand_category": get_brand_category(normalized_payload["brand"]),
             "brand_listing_count": int(brand_info.get("count", 0)),
             "model_listing_count": int(model_info.get("count", 0)),
             "observed_year_range": (
@@ -612,9 +621,9 @@ class PricePredictor:
         }
 
         explanation = (
-            f"This is the estimated price at which this {payload['year']} {payload['brand']} "
-            f"{payload['model']} ({car_age} years old, {int(payload['km_driven']):,} km, "
-            f"{payload['fuel']}, {payload['transmission']}, {payload['owner']}) could potentially "
+            f"This is the estimated price at which this {normalized_payload['year']} {normalized_payload['brand']} "
+            f"{normalized_payload['model']} ({car_age} years old, {int(normalized_payload['km_driven']):,} km, "
+            f"{normalized_payload['fuel']}, {normalized_payload['transmission']}, {canonical_owner}) could potentially "
             f"be sold in the used-car market, based on the trained {self.metrics.get('best_model', 'ML')} "
             f"model (Test R² = {self.metrics['models'][0]['r2']:.3f}) with calibrated ownership depreciation."
         )
@@ -623,6 +632,8 @@ class PricePredictor:
             "predicted_price": predicted_price,
             "min_expected_price": price_low,
             "max_expected_price": price_high,
+            "owner": canonical_owner,
+            "owner_code": owner_code,
             "confidence_interval": {
                 "low": price_low,
                 "high": price_high,
@@ -632,7 +643,7 @@ class PricePredictor:
                 "method": "5-Fold Out-of-Fold Conformal Log-Residual Interval (Test-Set Validated)",
             },
             "model_used": self.metrics.get("best_model"),
-            "brand_category": get_brand_category(payload["brand"]),
+            "brand_category": get_brand_category(normalized_payload["brand"]),
             "brand_model_insights": brand_model_insights,
             "market_model_benchmark": benchmark,
             "market_model_median_price": benchmark["median_price"] if benchmark else None,

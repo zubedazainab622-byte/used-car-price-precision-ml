@@ -121,11 +121,35 @@ MID_RANGE_BRANDS = {
     "Mitsubishi",
 }
 
-OWNER_RANK_MAP = {
-    "First Owner": 1.0,
-    "Second Owner": 2.0,
-    "Third Owner": 3.0,
-    "Fourth & Above Owner": 4.0,
+OWNER_CODE_MAP: dict[str, int] = {
+    "First Owner": 0,
+    "Second Owner": 1,
+    "Third Owner": 2,
+    "Fourth & Above Owner": 3,
+}
+
+OWNER_RANK_MAP = OWNER_CODE_MAP
+
+OWNER_ALIAS_MAP: dict[str, str] = {
+    "first owner": "First Owner",
+    "first": "First Owner",
+    "1st owner": "First Owner",
+    "0": "First Owner",
+    "second owner": "Second Owner",
+    "second": "Second Owner",
+    "2nd owner": "Second Owner",
+    "1": "Second Owner",
+    "third owner": "Third Owner",
+    "third": "Third Owner",
+    "3rd owner": "Third Owner",
+    "2": "Third Owner",
+    "fourth & above owner": "Fourth & Above Owner",
+    "fourth owner or above": "Fourth & Above Owner",
+    "fourth owner": "Fourth & Above Owner",
+    "fourth & above": "Fourth & Above Owner",
+    "fourth": "Fourth & Above Owner",
+    "4th owner": "Fourth & Above Owner",
+    "3": "Fourth & Above Owner",
 }
 
 OWNERSHIP_CATEGORY_MAP = {
@@ -134,6 +158,28 @@ OWNERSHIP_CATEGORY_MAP = {
     "Third Owner": "Third",
     "Fourth & Above Owner": "Fourth & Above",
 }
+
+OWNER_ORDERED_LABELS = [
+    "First Owner",
+    "Second Owner",
+    "Third Owner",
+    "Fourth & Above Owner",
+]
+
+
+def normalize_owner_label(owner: Any) -> str:
+    """Normalize any owner string or integer code (0..3) to canonical CarDekho label."""
+    key = str(owner).strip().lower()
+    if key in OWNER_ALIAS_MAP:
+        return OWNER_ALIAS_MAP[key]
+    if str(owner).strip() in OWNER_CODE_MAP:
+        return str(owner).strip()
+    return "First Owner"
+
+
+def encode_owner_code(owner: Any) -> int:
+    """Return canonical numeric code: First=0, Second=1, Third=2, Fourth & Above=3."""
+    return OWNER_CODE_MAP[normalize_owner_label(owner)]
 
 
 # Value- and segment-aware ownership retention targets calibrated from CarDekho market
@@ -187,16 +233,25 @@ def resolve_owner_tier(brand: str, first_owner_price: float) -> str:
 
 
 def apply_calibrated_owner_adjustment(
-    p_first: float, p_raw: float, brand: str, owner: str
-) -> dict[str, float | str]:
+    p_first: float,
+    p_raw: float,
+    brand: str,
+    owner: str,
+    prev_effective_retention: float | None = None,
+) -> dict[str, Any]:
     """Apply value- & segment-aware ownership retention without double-counting ML deduction."""
+    owner_norm = normalize_owner_label(owner)
+    owner_code = encode_owner_code(owner_norm)
     p_first_safe = max(float(p_first), 1.0)
     p_raw_safe = max(float(p_raw), 0.0)
     tier = resolve_owner_tier(brand, p_first_safe)
-    target_ret = float(OWNER_RETENTION_TARGETS[tier].get(owner, 1.0))
+    tier_targets = OWNER_RETENTION_TARGETS[tier]
+    target_ret = float(tier_targets.get(owner_norm, 1.0))
 
-    if owner == "First Owner":
+    if owner_code == 0:
         return {
+            "owner": owner_norm,
+            "owner_code": 0,
             "adjusted_price": round(p_first_safe, 0),
             "tier": tier,
             "target_retention": 1.0,
@@ -206,15 +261,27 @@ def apply_calibrated_owner_adjustment(
             "incremental_adjustment_inr": 0.0,
         }
 
-    # Cap raw retention <= 1.0 (avoid noisy upward inversion), then take tighter of raw vs target
-    # so we NEVER double-count what XGBoost already deducted.
+    # Cap raw retention <= 1.0, then take the stricter of raw ML retention and segment target
+    # so we NEVER double-count ownership depreciation already captured by the ML tree model.
     raw_ret = min(1.0, p_raw_safe / p_first_safe)
     eff_ret = min(raw_ret, target_ret)
+
+    # Guarantee strict step-down from the preceding ownership tier (First > Second > Third > Fourth)
+    # whenever the tree model plateaus on sparse leaves.
+    if prev_effective_retention is not None and owner_code > 0:
+        prev_label = OWNER_ORDERED_LABELS[owner_code - 1]
+        prev_target = float(tier_targets[prev_label])
+        step_ratio = target_ret / prev_target if prev_target > 0 else 0.92
+        max_allowed_ret = prev_effective_retention * step_ratio
+        eff_ret = min(eff_ret, max_allowed_ret)
+
     adjusted = round(p_first_safe * eff_ret, 0)
     raw_deduction = round(max(0.0, p_first_safe - p_raw_safe), 0)
     incremental = round(adjusted - min(p_first_safe, p_raw_safe), 0)
 
     return {
+        "owner": owner_norm,
+        "owner_code": owner_code,
         "adjusted_price": adjusted,
         "tier": tier,
         "target_retention": round(target_ret, 4),
@@ -304,9 +371,10 @@ def export_light_pipeline(
     te_default = float(model_te.transform([["__PROBE_UNK_MODEL__"]])[0, 0])
 
     # 5. Export tree model
+    tree_est = getattr(est_wrapper, "estimator_", est_wrapper)
     model_payload: dict[str, Any]
-    if hasattr(est_wrapper, "estimator_") and est_wrapper.estimator_.__class__.__name__ == "CatBoostRegressor":
-        cb = est_wrapper.estimator_
+    if tree_est.__class__.__name__ == "CatBoostRegressor":
+        cb = tree_est
         with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tf:
             tmp_name = tf.name
         cb.save_model(tmp_name, format="json")
@@ -331,10 +399,10 @@ def export_light_pipeline(
                 for t in cb_json["oblivious_trees"]
             ],
         }
-    elif est_wrapper.__class__.__name__ == "XGBRegressor":
+    elif tree_est.__class__.__name__ == "XGBRegressor":
         with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tf:
             tmp_name = tf.name
-        est_wrapper.get_booster().save_model(tmp_name)
+        tree_est.get_booster().save_model(tmp_name)
         with open(tmp_name, "r", encoding="utf-8") as f:
             xgb_json = json.load(f)
         Path(tmp_name).unlink(missing_ok=True)
@@ -422,7 +490,7 @@ class LightInferenceEngine:
         km_driven = float(row["km_driven"])
         car_age = float(max(0, active_year - year))
         avg_km_per_year = km_driven / max(1.0, car_age)
-        owner = str(row["owner"])
+        owner = normalize_owner_label(row.get("owner", "First Owner"))
         brand = str(row["brand"])
         model_name = str(row["model"])
         fuel = str(row["fuel"])
@@ -431,7 +499,7 @@ class LightInferenceEngine:
             "car_age": car_age,
             "km_driven": km_driven,
             "avg_km_per_year": avg_km_per_year,
-            "owner_rank": OWNER_RANK_MAP.get(owner, 1.0),
+            "owner_rank": float(encode_owner_code(owner)),
             "mileage_kmpl": self._resolve_val(
                 row.get("mileage_kmpl"), brand, model_name, fuel, "mileage_kmpl"
             ),
@@ -523,29 +591,51 @@ class LightInferenceEngine:
     def predict_with_owner_calibration(
         self, rows: list[dict[str, Any]], active_year: int
     ) -> tuple[np.ndarray, list[dict[str, Any]]]:
-        """Run ML model and apply non-double-counting segment owner depreciation adjustment."""
-        first_rows = [{**r, "owner": "First Owner"} for r in rows]
-        combined = first_rows + rows
-        all_preds = self.predict_batch(combined, active_year=active_year)
-        n = len(rows)
-        p_first_arr = all_preds[:n]
-        p_raw_arr = all_preds[n:]
+        """Run ML model and apply strict-monotonic, non-double-counting owner calibration."""
+        if not rows:
+            return np.array([], dtype=float), []
 
+        # Evaluate each vehicle across all 4 canonical ownership levels in order (0 -> 1 -> 2 -> 3)
+        # so cumulative strict step-down holds identically regardless of which owner was queried.
+        n = len(rows)
+        expanded: list[dict[str, Any]] = []
+        for ow_label in OWNER_ORDERED_LABELS:
+            for r in rows:
+                expanded.append({**r, "owner": ow_label})
+
+        all_preds = self.predict_batch(expanded, active_year=active_year)
         adjusted = np.zeros(n, dtype=float)
         details: list[dict[str, Any]] = []
+
         for i, r in enumerate(rows):
-            info = apply_calibrated_owner_adjustment(
-                p_first=float(p_first_arr[i]),
-                p_raw=float(p_raw_arr[i]),
-                brand=str(r["brand"]),
-                owner=str(r["owner"]),
-            )
-            adjusted[i] = float(info["adjusted_price"])
+            owner_norm = normalize_owner_label(r.get("owner", "First Owner"))
+            target_code = encode_owner_code(owner_norm)
+            p_first = float(all_preds[i])
+            prev_ret: float | None = None
+            selected_info: dict[str, Any] | None = None
+            selected_raw = p_first
+
+            for code_idx in range(target_code + 1):
+                raw_val = float(all_preds[code_idx * n + i])
+                info = apply_calibrated_owner_adjustment(
+                    p_first=p_first,
+                    p_raw=raw_val,
+                    brand=str(r["brand"]),
+                    owner=OWNER_ORDERED_LABELS[code_idx],
+                    prev_effective_retention=prev_ret,
+                )
+                prev_ret = float(info["effective_retention"])
+                if code_idx == target_code:
+                    selected_info = info
+                    selected_raw = raw_val
+
+            assert selected_info is not None
+            adjusted[i] = float(selected_info["adjusted_price"])
             details.append(
                 {
-                    **info,
-                    "first_owner_price": round(float(p_first_arr[i]), 0),
-                    "raw_ml_price": round(float(p_raw_arr[i]), 0),
+                    **selected_info,
+                    "first_owner_price": round(p_first, 0),
+                    "raw_ml_price": round(selected_raw, 0),
                 }
             )
         return adjusted, details

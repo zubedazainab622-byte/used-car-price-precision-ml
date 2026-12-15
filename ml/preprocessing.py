@@ -41,11 +41,36 @@ MID_RANGE_BRANDS = {
     "Mitsubishi",
 }
 
-OWNER_RANK_MAP = {
-    "First Owner": 1,
-    "Second Owner": 2,
-    "Third Owner": 3,
-    "Fourth & Above Owner": 4,
+OWNER_CODE_MAP: dict[str, int] = {
+    "First Owner": 0,
+    "Second Owner": 1,
+    "Third Owner": 2,
+    "Fourth & Above Owner": 3,
+}
+
+# Preserve legacy symbol name for compatibility, now anchored to 0, 1, 2, 3
+OWNER_RANK_MAP = OWNER_CODE_MAP
+
+OWNER_ALIAS_MAP: dict[str, str] = {
+    "first owner": "First Owner",
+    "first": "First Owner",
+    "1st owner": "First Owner",
+    "0": "First Owner",
+    "second owner": "Second Owner",
+    "second": "Second Owner",
+    "2nd owner": "Second Owner",
+    "1": "Second Owner",
+    "third owner": "Third Owner",
+    "third": "Third Owner",
+    "3rd owner": "Third Owner",
+    "2": "Third Owner",
+    "fourth & above owner": "Fourth & Above Owner",
+    "fourth owner or above": "Fourth & Above Owner",
+    "fourth owner": "Fourth & Above Owner",
+    "fourth & above": "Fourth & Above Owner",
+    "fourth": "Fourth & Above Owner",
+    "4th owner": "Fourth & Above Owner",
+    "3": "Fourth & Above Owner",
 }
 
 OWNERSHIP_CATEGORY_MAP = {
@@ -54,6 +79,21 @@ OWNERSHIP_CATEGORY_MAP = {
     "Third Owner": "Third",
     "Fourth & Above Owner": "Fourth & Above",
 }
+
+
+def normalize_owner_label(owner: Any) -> str:
+    """Normalize any owner label or code (0..3) into the canonical CarDekho owner string."""
+    key = str(owner).strip().lower()
+    if key in OWNER_ALIAS_MAP:
+        return OWNER_ALIAS_MAP[key]
+    if str(owner).strip() in OWNER_CODE_MAP:
+        return str(owner).strip()
+    return "First Owner"
+
+
+def encode_owner_code(owner: Any) -> int:
+    """Encode ownership consistently across the stack: First=0, Second=1, Third=2, Fourth+=3."""
+    return OWNER_CODE_MAP[normalize_owner_label(owner)]
 
 MULTI_WORD_MODELS = {
     ("Maruti", "Swift", "Dzire"),
@@ -175,13 +215,15 @@ NUMERIC_FEATURES = [
     "seats",
 ]
 
+# Note: ownership enters the ML pipeline strictly through ordered `owner_rank` (0, 1, 2, 3)
+# with monotonic constraint (-1) rather than unconstrained OHE dummies so ownership
+# monotonicity cannot be inverted by tree splits.
 CATEGORICAL_OHE_FEATURES = [
     "brand",
     "brand_category",
     "fuel",
     "seller_type",
     "transmission",
-    "ownership_category",
 ]
 
 MODEL_OHE_FEATURES = ["model"]
@@ -190,8 +232,67 @@ TARGET_ENCODED_FEATURES = ["model"]
 ALL_MODEL_FEATURES = NUMERIC_FEATURES + CATEGORICAL_OHE_FEATURES + TARGET_ENCODED_FEATURES
 
 
+def build_monotone_constraints(n_total_features: int) -> list[int]:
+    """Enforce non-increasing price w.r.t. car_age (0), km_driven (1), avg_km_per_year (2), and owner_rank (3)."""
+    constraints = [0] * n_total_features
+    constraints[NUMERIC_FEATURES.index("car_age")] = -1
+    constraints[NUMERIC_FEATURES.index("km_driven")] = -1
+    constraints[NUMERIC_FEATURES.index("avg_km_per_year")] = -1
+    constraints[NUMERIC_FEATURES.index("owner_rank")] = -1
+    return constraints
+
+
+class SklearnXGBRegressor(BaseEstimator, RegressorMixin):
+    """Scikit-learn 1.6 wrapper for XGBRegressor with automatic monotonic constraints."""
+
+    def __init__(
+        self,
+        n_estimators: int = 300,
+        learning_rate: float = 0.05,
+        max_depth: int = 5,
+        subsample: float = 0.9,
+        colsample_bytree: float = 0.85,
+        reg_lambda: float = 1.0,
+        random_state: int = 42,
+        n_jobs: int = -1,
+        enforce_monotonic: bool = True,
+    ) -> None:
+        self.n_estimators = n_estimators
+        self.learning_rate = learning_rate
+        self.max_depth = max_depth
+        self.subsample = subsample
+        self.colsample_bytree = colsample_bytree
+        self.reg_lambda = reg_lambda
+        self.random_state = random_state
+        self.n_jobs = n_jobs
+        self.enforce_monotonic = enforce_monotonic
+
+    def fit(self, X: Any, y: Any) -> "SklearnXGBRegressor":
+        from xgboost import XGBRegressor
+
+        mc = tuple(build_monotone_constraints(X.shape[1])) if self.enforce_monotonic else None
+        self.estimator_ = XGBRegressor(
+            n_estimators=self.n_estimators,
+            learning_rate=self.learning_rate,
+            max_depth=self.max_depth,
+            subsample=self.subsample,
+            colsample_bytree=self.colsample_bytree,
+            reg_lambda=self.reg_lambda,
+            random_state=self.random_state,
+            objective="reg:squarederror",
+            n_jobs=self.n_jobs,
+            verbosity=0,
+            monotone_constraints=mc,
+        )
+        self.estimator_.fit(X, y)
+        return self
+
+    def predict(self, X: Any) -> np.ndarray:
+        return np.asarray(self.estimator_.predict(X), dtype=float)
+
+
 class SklearnCatBoostRegressor(BaseEstimator, RegressorMixin):
-    """Scikit-learn 1.6 compatible wrapper for CatBoostRegressor."""
+    """Scikit-learn 1.6 compatible wrapper for CatBoostRegressor with monotonic constraints."""
 
     def __init__(
         self,
@@ -200,22 +301,26 @@ class SklearnCatBoostRegressor(BaseEstimator, RegressorMixin):
         depth: int = 6,
         l2_leaf_reg: float = 4.0,
         random_seed: int = 42,
+        enforce_monotonic: bool = True,
     ) -> None:
         self.iterations = iterations
         self.learning_rate = learning_rate
         self.depth = depth
         self.l2_leaf_reg = l2_leaf_reg
         self.random_seed = random_seed
+        self.enforce_monotonic = enforce_monotonic
 
     def fit(self, X: Any, y: Any) -> "SklearnCatBoostRegressor":
         from catboost import CatBoostRegressor
 
+        mc = build_monotone_constraints(X.shape[1]) if self.enforce_monotonic else None
         self.estimator_ = CatBoostRegressor(
             iterations=self.iterations,
             learning_rate=self.learning_rate,
             depth=self.depth,
             l2_leaf_reg=self.l2_leaf_reg,
             random_seed=self.random_seed,
+            monotone_constraints=mc,
             verbose=0,
         )
         self.estimator_.fit(X, y)
@@ -410,7 +515,8 @@ def engineer_features(
     effective_age = np.maximum(1.0, out["car_age"])
     out["avg_km_per_year"] = out["km_driven"] / effective_age
 
-    out["owner_rank"] = out["owner"].map(OWNER_RANK_MAP).fillna(1).astype(float)
+    out["owner"] = out["owner"].apply(normalize_owner_label)
+    out["owner_rank"] = out["owner"].apply(encode_owner_code).astype(float)
     out["ownership_category"] = (
         out["owner"].map(OWNERSHIP_CATEGORY_MAP).fillna("First")
     )
