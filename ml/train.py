@@ -10,6 +10,7 @@ from typing import Any
 import joblib
 import numpy as np
 import pandas as pd
+import shap
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.inspection import permutation_importance
@@ -36,7 +37,11 @@ from ml.evaluate import (
     save_diagnostic_plots,
     validate_conformal_interval,
 )
+from ml.light_engine import LightInferenceEngine, export_light_pipeline
 from ml.preprocessing import (
+    CATEGORICAL_OHE_FEATURES,
+    NUMERIC_FEATURES,
+    SklearnCatBoostRegressor,
     VehicleSpecImputer,
     build_feature_preprocessor,
     clean_raw_dataset,
@@ -131,6 +136,17 @@ def build_candidate_models() -> list[dict[str, Any]]:
             },
             "n_iter": 18,
         },
+        {
+            "name": "CatBoost Regressor",
+            "estimator": SklearnCatBoostRegressor(random_seed=42),
+            "param_dist": {
+                "regressor__model__iterations": [800, 1000, 1200],
+                "regressor__model__learning_rate": [0.04, 0.06, 0.08],
+                "regressor__model__depth": [5, 6, 7],
+                "regressor__model__l2_leaf_reg": [2.0, 4.0, 6.0],
+            },
+            "n_iter": 10,
+        },
     ]
 
 
@@ -149,60 +165,129 @@ def wrap_pipeline_regressor(estimator: Any) -> TransformedTargetRegressor:
     )
 
 
+def _map_transformed_col_to_group(col_name: str) -> str:
+    """Map expanded ColumnTransformer feature names to non-overlapping logical groups."""
+    if col_name == "car_age":
+        return "Vehicle Age"
+    if col_name in {"km_driven", "avg_km_per_year"}:
+        return "Kilometers Driven & Usage"
+    if col_name in {"owner_rank"} or col_name.startswith("ownership_category_"):
+        return "Previous Owners"
+    if col_name.startswith("brand_") or col_name.startswith("brand_category_"):
+        return "Car Brand & Segment"
+    if col_name == "model" or col_name.startswith("model_"):
+        return "Car Model"
+    if col_name.startswith("fuel_"):
+        return "Fuel Type"
+    if col_name.startswith("transmission_"):
+        return "Transmission"
+    if col_name.startswith("seller_type_"):
+        return "Seller Type"
+    if col_name == "engine_cc":
+        return "Engine Capacity (CC)"
+    if col_name in {"max_power_bhp", "torque_nm"}:
+        return "Max Power & Torque"
+    if col_name == "mileage_kmpl":
+        return "Mileage (kmpl)"
+    if col_name == "seats":
+        return "Seating Capacity"
+    return col_name
+
+
+def compute_grouped_shap_importance(
+    best_estimator: TransformedTargetRegressor,
+    X_test: pd.DataFrame,
+) -> list[dict[str, Any]]:
+    """Compute grouped mean(|SHAP|) on held-out test set without double-counting correlated columns."""
+    inner_pipe = best_estimator.regressor_
+    prep = inner_pipe.named_steps["preprocessor"]
+    est_wrapper = inner_pipe.named_steps["model"]
+    tree_model = getattr(est_wrapper, "estimator_", est_wrapper)
+
+    X_transformed = prep.transform(X_test)
+    feature_names = list(prep.named_steps["column_transformer"].get_feature_names_out())
+
+    explainer = shap.TreeExplainer(tree_model)
+    shap_values = np.asarray(explainer.shap_values(X_transformed), dtype=float)
+
+    grouped_matrix: dict[str, np.ndarray] = {}
+    for col_idx, col_name in enumerate(feature_names):
+        grp = _map_transformed_col_to_group(col_name)
+        if grp not in grouped_matrix:
+            grouped_matrix[grp] = np.zeros(len(X_transformed), dtype=float)
+        grouped_matrix[grp] += shap_values[:, col_idx]
+
+    scores = [
+        (grp, float(np.mean(np.abs(vals)))) for grp, vals in grouped_matrix.items()
+    ]
+    total = sum(s for _, s in scores) or 1.0
+    ranked = sorted(scores, key=lambda x: x[1], reverse=True)
+    return [
+        {
+            "key": grp.lower().replace(" ", "_").replace("&", "and"),
+            "feature": grp,
+            "importance": round(val, 5),
+            "importance_pct": round((val / total) * 100.0, 2),
+            "method": "Grouped Test-Set TreeSHAP (log-price space)",
+        }
+        for grp, val in ranked
+        if val > 0
+    ]
+
+
 def compute_grouped_feature_importance(
     best_estimator: TransformedTargetRegressor,
     X_test: pd.DataFrame,
     y_test: np.ndarray,
 ) -> list[dict[str, Any]]:
-    """Compute permutation importance on raw test columns for clean, model-agnostic attribution."""
-    # Permutation importance on raw input DataFrame evaluates true impact of each input column
-    raw_cols = [
-        "brand",
-        "model",
-        "year",
-        "car_age",
-        "km_driven",
-        "avg_km_per_year",
-        "fuel",
-        "seller_type",
-        "transmission",
-        "owner_rank",
-        "mileage_kmpl",
-        "engine_cc",
-        "max_power_bhp",
-        "torque_nm",
-        "seats",
-    ]
-    perm = permutation_importance(
-        best_estimator,
-        X_test,
-        y_test,
-        n_repeats=8,
-        random_state=42,
-        scoring="r2",
-        n_jobs=-1,
-    )
-
-    col_to_idx = {col: idx for idx, col in enumerate(X_test.columns)}
-    scores: list[tuple[str, float]] = []
-    for col in raw_cols:
-        if col in col_to_idx:
-            imp = max(0.0, float(perm.importances_mean[col_to_idx[col]]))
-            scores.append((col, imp))
-
-    # Merge year + car_age and km_driven + avg_km_per_year + log_km_driven? No, keep separate or report cleanly
-    total = sum(s for _, s in scores) or 1.0
-    ranked = sorted(scores, key=lambda x: x[1], reverse=True)
-    return [
-        {
-            "key": col,
-            "feature": HUMAN_FEATURE_LABELS.get(col, col),
-            "importance": round(val, 5),
-            "importance_pct": round((val / total) * 100.0, 2),
-        }
-        for col, val in ranked
-        if val > 0
-    ]
+    """Compute grouped SHAP importance (primary) with permutation fallback."""
+    try:
+        return compute_grouped_shap_importance(best_estimator, X_test)
+    except Exception as exc:
+        print(f"SHAP computation skipped ({exc}); falling back to permutation importance.")
+        raw_cols = [
+            "brand",
+            "model",
+            "car_age",
+            "km_driven",
+            "fuel",
+            "seller_type",
+            "transmission",
+            "owner_rank",
+            "mileage_kmpl",
+            "engine_cc",
+            "max_power_bhp",
+            "torque_nm",
+            "seats",
+        ]
+        perm = permutation_importance(
+            best_estimator,
+            X_test,
+            y_test,
+            n_repeats=8,
+            random_state=42,
+            scoring="r2",
+            n_jobs=-1,
+        )
+        col_to_idx = {col: idx for idx, col in enumerate(X_test.columns)}
+        scores: list[tuple[str, float]] = []
+        for col in raw_cols:
+            if col in col_to_idx:
+                imp = max(0.0, float(perm.importances_mean[col_to_idx[col]]))
+                scores.append((col, imp))
+        total = sum(s for _, s in scores) or 1.0
+        ranked = sorted(scores, key=lambda x: x[1], reverse=True)
+        return [
+            {
+                "key": col,
+                "feature": HUMAN_FEATURE_LABELS.get(col, col),
+                "importance": round(val, 5),
+                "importance_pct": round((val / total) * 100.0, 2),
+                "method": "Test-Set Permutation Importance",
+            }
+            for col, val in ranked
+            if val > 0
+        ]
 
 
 def build_analytics_summary(
@@ -636,6 +721,23 @@ def train_and_save() -> dict[str, Any]:
     model_path = SAVED_MODEL_DIR / "best_model.joblib"
     joblib.dump(best_model, model_path)
     print(f"Saved trained model pipeline to {model_path}")
+
+    # Export lightweight pure-NumPy JSON pipeline for serverless deployment and verify parity
+    light_path = SAVED_MODEL_DIR / "light_inference.json"
+    export_light_pipeline(
+        best_model=best_model,
+        best_model_name=best_model_name,
+        numeric_features=NUMERIC_FEATURES,
+        ohe_features=CATEGORICAL_OHE_FEATURES,
+        X_sample_df=X_test.head(5),
+        output_path=light_path,
+    )
+    light_engine = LightInferenceEngine(light_path)
+    test_rows_dicts = X_test.to_dict(orient="records")
+    light_preds = light_engine.predict_batch(test_rows_dicts, active_year=get_current_year())
+    max_diff = float(np.max(np.abs(light_preds - best_test_preds)))
+    print(f"Exported {light_path} | Max test parity diff vs joblib: ₹{max_diff:.6f}")
+    assert max_diff < 1.0, f"Light inference parity drift too high: {max_diff}"
 
     # Save diagnostic plots
     save_diagnostic_plots(

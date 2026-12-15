@@ -1,4 +1,4 @@
-"""Real-time inference module with launch-year validation, OOD warnings, and counterfactuals."""
+"""Real-time inference module powered by the pure-NumPy light_inference pipeline."""
 
 from __future__ import annotations
 
@@ -8,24 +8,20 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import joblib
-import numpy as np
-import pandas as pd
-
 ML_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = ML_DIR.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from ml.preprocessing import (
-    engineer_features,
+from ml.light_engine import (
+    LightInferenceEngine,
     get_brand_category,
     get_current_year,
     get_valid_year_range,
 )
 
 SAVED_MODEL_DIR = ML_DIR / "saved_model"
-MODEL_PATH = SAVED_MODEL_DIR / "best_model.joblib"
+LIGHT_MODEL_PATH = SAVED_MODEL_DIR / "light_inference.json"
 METRICS_PATH = SAVED_MODEL_DIR / "model_metrics.json"
 ANALYTICS_PATH = SAVED_MODEL_DIR / "analytics_summary.json"
 
@@ -34,21 +30,21 @@ MIN_COMPARABLE_YEAR_RECORDS = 10
 
 
 class PricePredictor:
-    """Singleton-friendly predictor loading trained joblib pipeline and calibration metadata."""
+    """Singleton-friendly predictor loading exported ML pipeline and calibration metadata."""
 
     def __init__(self) -> None:
-        self.model = None
+        self.engine: LightInferenceEngine | None = None
         self.metrics: dict[str, Any] = {}
         self.analytics: dict[str, Any] = {}
         self.load_artifacts()
 
     def load_artifacts(self) -> None:
-        """Load trained ML pipeline, metrics JSON, and analytics summary JSON."""
-        if not MODEL_PATH.exists():
+        """Load exported light ML pipeline, metrics JSON, and analytics summary JSON."""
+        if not LIGHT_MODEL_PATH.exists():
             raise FileNotFoundError(
-                f"Trained model not found at {MODEL_PATH}. Run ml/train.py first."
+                f"Exported ML pipeline not found at {LIGHT_MODEL_PATH}. Run ml/train.py first."
             )
-        self.model = joblib.load(MODEL_PATH)
+        self.engine = LightInferenceEngine(LIGHT_MODEL_PATH)
         with open(METRICS_PATH, "r", encoding="utf-8") as f:
             self.metrics = json.load(f)
         with open(ANALYTICS_PATH, "r", encoding="utf-8") as f:
@@ -56,16 +52,23 @@ class PricePredictor:
 
     @property
     def is_ready(self) -> bool:
-        return self.model is not None
+        return self.engine is not None
 
-    def validate_vehicle_year(self, brand: str, model: str, year: int) -> None:
-        """Reject impossible vehicle-model & manufacturing-year combinations."""
-        model_info = (
-            self.analytics.get("catalog", {})
-            .get(brand, {})
-            .get("models", {})
-            .get(model)
-        )
+    def validate_vehicle_inputs(self, payload: dict[str, Any]) -> None:
+        """Validate brand, model, manufacturing year, and fuel availability."""
+        brand = payload["brand"]
+        model = payload["model"]
+        year = int(payload["year"])
+        fuel = payload["fuel"]
+
+        catalog = self.analytics.get("catalog", {})
+        brand_info = catalog.get(brand)
+        if brand_info is not None and model not in brand_info.get("models", {}):
+            raise ValueError(
+                f"Model '{model}' is not valid for brand '{brand}' in the CarDekho catalog."
+            )
+
+        model_info = brand_info.get("models", {}).get(model) if brand_info else None
         dataset_min_yr = model_info.get("min_year") if model_info else None
         valid_min, valid_max = get_valid_year_range(
             brand, model, dataset_min_year=dataset_min_yr
@@ -76,32 +79,16 @@ class PricePredictor:
                 f"Valid availability range for {brand} {model} is {valid_min}–{valid_max}."
             )
 
-    def _build_feature_df(
-        self, payload: dict[str, Any], current_year: int | None = None
-    ) -> pd.DataFrame:
-        active_year = current_year if current_year is not None else get_current_year()
-        row = {
-            "brand": payload["brand"],
-            "model": payload["model"],
-            "year": int(payload["year"]),
-            "km_driven": float(payload["km_driven"]),
-            "fuel": payload["fuel"],
-            "seller_type": payload["seller_type"],
-            "transmission": payload["transmission"],
-            "owner": payload["owner"],
-            "mileage_kmpl": payload.get("mileage_kmpl"),
-            "engine_cc": payload.get("engine_cc"),
-            "max_power_bhp": payload.get("max_power_bhp"),
-            "torque_nm": payload.get("torque_nm"),
-            "seats": payload.get("seats"),
-        }
-        return engineer_features(pd.DataFrame([row]), reference_year=active_year)
+        if model_info and model_info.get("fuels") and fuel not in model_info["fuels"]:
+            supported = ", ".join(model_info["fuels"])
+            raise ValueError(
+                f"Fuel type '{fuel}' is not supported for {brand} {model}. "
+                f"Available fuel options in training data: {supported}."
+            )
 
     def _resolve_used_specs(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Return exact vehicle specs passed or imputed by the training-set spec imputer."""
-        spec_imputer = self.model.regressor_.named_steps["preprocessor"].named_steps[
-            "spec_imputer"
-        ]
+        assert self.engine is not None
         brand = payload["brand"]
         model = payload["model"]
         fuel = payload["fuel"]
@@ -109,28 +96,28 @@ class PricePredictor:
             "mileage_kmpl": round(
                 float(
                     payload.get("mileage_kmpl")
-                    or spec_imputer.lookup_spec(brand, model, fuel, "mileage_kmpl")
+                    or self.engine.lookup_spec(brand, model, fuel, "mileage_kmpl")
                 ),
                 1,
             ),
             "engine_cc": round(
                 float(
                     payload.get("engine_cc")
-                    or spec_imputer.lookup_spec(brand, model, fuel, "engine_cc")
+                    or self.engine.lookup_spec(brand, model, fuel, "engine_cc")
                 ),
                 0,
             ),
             "max_power_bhp": round(
                 float(
                     payload.get("max_power_bhp")
-                    or spec_imputer.lookup_spec(brand, model, fuel, "max_power_bhp")
+                    or self.engine.lookup_spec(brand, model, fuel, "max_power_bhp")
                 ),
                 1,
             ),
             "torque_nm": round(
                 float(
                     payload.get("torque_nm")
-                    or spec_imputer.lookup_spec(brand, model, fuel, "torque_nm")
+                    or self.engine.lookup_spec(brand, model, fuel, "torque_nm")
                 ),
                 1,
             ),
@@ -138,7 +125,7 @@ class PricePredictor:
                 round(
                     float(
                         payload.get("seats")
-                        or spec_imputer.lookup_spec(brand, model, fuel, "seats")
+                        or self.engine.lookup_spec(brand, model, fuel, "seats")
                     )
                 )
             ),
@@ -171,8 +158,11 @@ class PricePredictor:
         if len(comparable_prices) < MIN_COMPARABLE_YEAR_RECORDS:
             return None
 
+        sorted_p = sorted(comparable_prices)
+        mid = len(sorted_p) // 2
+        med = sorted_p[mid] if len(sorted_p) % 2 == 1 else (sorted_p[mid - 1] + sorted_p[mid]) / 2.0
         return {
-            "median_price": round(float(np.median(comparable_prices)), 0),
+            "median_price": round(float(med), 0),
             "sample_count": len(comparable_prices),
             "year_range": f"{min(matched_years)}–{max(matched_years)}"
             if min(matched_years) != max(matched_years)
@@ -264,10 +254,18 @@ class PricePredictor:
             "warnings": warnings,
         }
 
+    def _get_shap_weight_lookup(self) -> dict[str, float]:
+        """Map logical feature names to global TreeSHAP importance percentages."""
+        return {
+            item["feature"]: float(item["importance_pct"])
+            for item in self.metrics.get("feature_importance", [])
+        }
+
     def _compute_model_counterfactuals(
         self, base_payload: dict[str, Any], predicted_price: float
     ) -> dict[str, Any]:
-        """Compute one-feature-at-a-time ML sensitivities and model-driven depreciation."""
+        """Compute one-feature-at-a-time ML sensitivities, SHAP weights, and depreciation."""
+        assert self.engine is not None
         current_year = get_current_year()
         dataset_summary = self.analytics.get("dataset_summary", {})
         max_dataset_year = int(dataset_summary.get("year_max", current_year))
@@ -319,11 +317,9 @@ class PricePredictor:
             ),
         ]
 
-        batch_df = pd.concat(
-            [self._build_feature_df(p, current_year=current_year) for _, p in scenarios],
-            ignore_index=True,
+        batch_preds = self.engine.predict_batch(
+            [p for _, p in scenarios], active_year=current_year
         )
-        batch_preds = np.maximum(0.0, self.model.predict(batch_df))
         pred_map = {name: float(val) for (name, _), val in zip(scenarios, batch_preds)}
 
         baseline_year_price = round(pred_map["age_baseline_year"], 0)
@@ -350,61 +346,98 @@ class PricePredictor:
         powertrain_delta = round(predicted_price - pred_map["median_powertrain"], 0)
 
         avg_km_yr = round(float(base_payload["km_driven"]) / max(1, car_age), 0)
+        shap_weights = self._get_shap_weight_lookup()
+
+        # Generate grounded plain-English statements derived strictly from actual model sensitivities
+        age_summary = (
+            f"Vehicle age ({car_age} years) reduced the estimated value by ₹{abs(int(age_delta)):,} relative to a {baseline_year} model year."
+            if age_delta < 0
+            else f"Vehicle age ({car_age} years) did not reduce value relative to the {baseline_year} reference year."
+        )
+        km_summary = (
+            f"Lower kilometres driven ({int(base_payload['km_driven']):,} km vs {int(median_km):,} km market median) supported a higher valuation (+₹{abs(int(km_delta)):,})."
+            if km_delta >= 0
+            else f"Higher kilometres driven ({int(base_payload['km_driven']):,} km vs {int(median_km):,} km market median) reduced the valuation by ₹{abs(int(km_delta)):,}."
+        )
+        owner_summary = (
+            f"First ownership positively influenced the valuation (+₹{abs(int(owner_delta)):,} vs Second Owner)."
+            if base_payload["owner"] == "First Owner" and owner_delta >= 0
+            else f"Ownership history ({base_payload['owner']}) reduced the valuation by ₹{abs(int(owner_delta)):,} relative to First Owner."
+            if owner_delta < 0
+            else f"Ownership history ({base_payload['owner']}) shifted the model valuation by {'+' if owner_delta >= 0 else '-'}₹{abs(int(owner_delta)):,}."
+        )
+        trans_summary = (
+            f"Fuel type ({base_payload['fuel']}) and {base_payload['transmission']} transmission affected the market valuation ({'+' if trans_delta >= 0 else '-'}₹{abs(int(trans_delta)):,} vs {alt_trans})."
+        )
+        power_summary = (
+            f"Engine & powertrain specifications ({int(used_specs['engine_cc'])} CC, {used_specs['max_power_bhp']} bhp, {int(used_specs['torque_nm'])} Nm) shifted the estimate by {'+' if powertrain_delta >= 0 else '-'}₹{abs(int(powertrain_delta)):,} vs market-median specs."
+        )
 
         factors: list[dict[str, Any]] = [
             {
                 "factor": "Vehicle Age",
                 "value": f"{base_payload['year']} ({car_age} years old in {current_year})",
                 "impact_inr": age_delta,
+                "shap_weight_pct": shap_weights.get("Vehicle Age"),
                 "direction": "positive" if age_delta > 0 else ("negative" if age_delta < 0 else "neutral"),
+                "summary": age_summary,
                 "detail": (
-                    f"Changing only manufacturing year from {baseline_year} to {base_payload['year']} "
-                    f"(holding mileage, specs, and ownership constant) shifts the model's estimate by "
+                    f"Single-feature change: shifting only manufacturing year from {baseline_year} to {base_payload['year']} "
+                    f"(holding mileage, specs, and ownership constant) shifts the model prediction by "
                     f"{'+' if age_delta >= 0 else '-'}₹{abs(int(age_delta)):,}."
-                    if int(base_payload["year"]) < baseline_year
-                    else f"Matches or exceeds the newest training model year ({baseline_year})."
                 ),
             },
             {
                 "factor": "Odometer Usage",
                 "value": f"{int(base_payload['km_driven']):,} km (~{int(avg_km_yr):,} km/year)",
                 "impact_inr": km_delta,
+                "shap_weight_pct": shap_weights.get("Kilometers Driven & Usage"),
                 "direction": "positive" if km_delta > 0 else ("negative" if km_delta < 0 else "neutral"),
+                "summary": km_summary,
                 "detail": (
-                    f"Changing only odometer reading relative to the dataset median ({int(median_km):,} km) "
-                    f"adjusts the model's estimate by {'+' if km_delta >= 0 else '-'}₹{abs(int(km_delta)):,}."
+                    f"Single-feature change: comparing {int(base_payload['km_driven']):,} km against the dataset median "
+                    f"({int(median_km):,} km) adjusts the model prediction by {'+' if km_delta >= 0 else '-'}₹{abs(int(km_delta)):,}."
                 ),
             },
             {
                 "factor": "Transmission",
-                "value": base_payload["transmission"],
+                "value": f"{base_payload['transmission']} · {base_payload['fuel']}",
                 "impact_inr": trans_delta,
+                "shap_weight_pct": shap_weights.get("Transmission"),
                 "direction": "positive" if trans_delta > 0 else ("negative" if trans_delta < 0 else "neutral"),
+                "summary": trans_summary,
                 "detail": (
-                    f"Switching only transmission between {base_payload['transmission']} and {alt_trans} "
-                    f"produces a {'+' if trans_delta >= 0 else '-'}₹{abs(int(trans_delta)):,} sensitivity in the model."
+                    f"Single-feature change: switching only transmission between {base_payload['transmission']} and {alt_trans} "
+                    f"shifts the model estimate by {'+' if trans_delta >= 0 else '-'}₹{abs(int(trans_delta)):,}."
                 ),
             },
             {
                 "factor": "Ownership History",
                 "value": base_payload["owner"],
                 "impact_inr": owner_delta,
+                "shap_weight_pct": shap_weights.get("Previous Owners"),
                 "direction": "positive" if owner_delta > 0 else ("negative" if owner_delta < 0 else "neutral"),
+                "summary": owner_summary,
                 "detail": (
-                    f"Changing only ownership between {base_payload['owner']} and {alt_owner} "
-                    f"changes the model's prediction by {'+' if owner_delta >= 0 else '-'}₹{abs(int(owner_delta)):,}."
+                    f"Single-feature change: comparing {base_payload['owner']} vs {alt_owner} shifts the model prediction by "
+                    f"{'+' if owner_delta >= 0 else '-'}₹{abs(int(owner_delta)):,}."
                 ),
             },
             {
                 "factor": "Engine and Powertrain Specifications",
-                "value": f"{int(used_specs['engine_cc'])} CC · {used_specs['max_power_bhp']} bhp · {int(used_specs['torque_nm'])} Nm · {base_payload['fuel']}",
+                "value": f"{int(used_specs['engine_cc'])} CC · {used_specs['max_power_bhp']} bhp · {int(used_specs['torque_nm'])} Nm · {used_specs['mileage_kmpl']} kmpl",
                 "impact_inr": powertrain_delta,
+                "shap_weight_pct": round(
+                    float(shap_weights.get("Engine Capacity (CC)", 0.0))
+                    + float(shap_weights.get("Max Power & Torque", 0.0)),
+                    2,
+                )
+                or None,
                 "direction": "positive" if powertrain_delta > 0 else ("negative" if powertrain_delta < 0 else "neutral"),
+                "summary": power_summary,
                 "detail": (
-                    f"Comparing this powertrain ({int(used_specs['engine_cc'])} CC, {used_specs['max_power_bhp']} bhp) "
-                    f"against dataset median specs ({int(global_specs.get('engine_cc', 1248))} CC, "
-                    f"{round(float(global_specs.get('max_power_bhp', 82)), 1)} bhp) with all else constant "
-                    f"shifts the model's estimate by {'+' if powertrain_delta >= 0 else '-'}₹{abs(int(powertrain_delta)):,}."
+                    f"Single-feature comparison against dataset median specs ({int(global_specs.get('engine_cc', 1248))} CC, "
+                    f"{round(float(global_specs.get('max_power_bhp', 82)), 1)} bhp) with all else constant."
                 ),
             },
         ]
@@ -428,17 +461,18 @@ class PricePredictor:
             },
             "factors": factors,
             "specs_used": used_specs,
+            "summary_bullets": [age_summary, km_summary, owner_summary, trans_summary],
         }
 
     def predict(self, payload: dict[str, Any]) -> dict[str, Any]:
-        """Validate vehicle year, run end-to-end prediction, interval, and reliability checks."""
-        self.validate_vehicle_year(
-            payload["brand"], payload["model"], int(payload["year"])
-        )
+        """Validate vehicle inputs, run ML inference, and assemble full valuation insights."""
+        assert self.engine is not None
+        self.validate_vehicle_inputs(payload)
 
         current_year = get_current_year()
-        df_feat = self._build_feature_df(payload, current_year=current_year)
-        raw_pred = float(np.maximum(0.0, self.model.predict(df_feat)[0]))
+        raw_pred = float(
+            self.engine.predict_batch([payload], active_year=current_year)[0]
+        )
         predicted_price = round(raw_pred, 0)
 
         conf = self.metrics.get("conformal_interval", {})
@@ -456,6 +490,26 @@ class PricePredictor:
         )
         reliability = self._assess_reliability(payload)
 
+        catalog = self.analytics.get("catalog", {})
+        brand_info = catalog.get(payload["brand"], {})
+        model_info = brand_info.get("models", {}).get(payload["model"], {})
+
+        brand_model_insights = {
+            "brand": payload["brand"],
+            "model": payload["model"],
+            "brand_category": get_brand_category(payload["brand"]),
+            "brand_listing_count": int(brand_info.get("count", 0)),
+            "model_listing_count": int(model_info.get("count", 0)),
+            "observed_year_range": (
+                f"{model_info['min_year']}–{model_info['max_year']}"
+                if model_info.get("min_year")
+                else None
+            ),
+            "available_fuels": model_info.get("fuels", []),
+            "available_transmissions": model_info.get("transmissions", []),
+            "comparable_benchmark": benchmark,
+        }
+
         explanation = (
             f"This is the estimated price at which this {payload['year']} {payload['brand']} "
             f"{payload['model']} ({car_age} years old, {int(payload['km_driven']):,} km, "
@@ -466,6 +520,8 @@ class PricePredictor:
 
         return {
             "predicted_price": predicted_price,
+            "min_expected_price": price_low,
+            "max_expected_price": price_high,
             "confidence_interval": {
                 "low": price_low,
                 "high": price_high,
@@ -476,11 +532,13 @@ class PricePredictor:
             },
             "model_used": self.metrics.get("best_model"),
             "brand_category": get_brand_category(payload["brand"]),
+            "brand_model_insights": brand_model_insights,
             "market_model_benchmark": benchmark,
             "market_model_median_price": benchmark["median_price"] if benchmark else None,
             "reliability": reliability,
             "depreciation": insights["depreciation"],
             "factors": insights["factors"],
+            "summary_bullets": insights["summary_bullets"],
             "sensitivity_disclaimer": (
                 "These figures are estimated ML model sensitivities calculated by changing one "
                 "input feature at a time while keeping all other features constant. They are not "

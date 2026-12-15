@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.base import BaseEstimator, RegressorMixin, TransformerMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler, TargetEncoder
@@ -164,17 +164,14 @@ MODEL_LAUNCH_YEARS: dict[tuple[str, str], int] = {
 }
 
 NUMERIC_FEATURES = [
-    "year",
     "car_age",
     "km_driven",
     "avg_km_per_year",
-    "log_km_driven",
     "owner_rank",
     "mileage_kmpl",
     "engine_cc",
     "max_power_bhp",
     "torque_nm",
-    "power_per_cc",
     "seats",
 ]
 
@@ -191,6 +188,41 @@ MODEL_OHE_FEATURES = ["model"]
 TARGET_ENCODED_FEATURES = ["model"]
 
 ALL_MODEL_FEATURES = NUMERIC_FEATURES + CATEGORICAL_OHE_FEATURES + TARGET_ENCODED_FEATURES
+
+
+class SklearnCatBoostRegressor(BaseEstimator, RegressorMixin):
+    """Scikit-learn 1.6 compatible wrapper for CatBoostRegressor."""
+
+    def __init__(
+        self,
+        iterations: int = 1000,
+        learning_rate: float = 0.05,
+        depth: int = 6,
+        l2_leaf_reg: float = 4.0,
+        random_seed: int = 42,
+    ) -> None:
+        self.iterations = iterations
+        self.learning_rate = learning_rate
+        self.depth = depth
+        self.l2_leaf_reg = l2_leaf_reg
+        self.random_seed = random_seed
+
+    def fit(self, X: Any, y: Any) -> "SklearnCatBoostRegressor":
+        from catboost import CatBoostRegressor
+
+        self.estimator_ = CatBoostRegressor(
+            iterations=self.iterations,
+            learning_rate=self.learning_rate,
+            depth=self.depth,
+            l2_leaf_reg=self.l2_leaf_reg,
+            random_seed=self.random_seed,
+            verbose=0,
+        )
+        self.estimator_.fit(X, y)
+        return self
+
+    def predict(self, X: Any) -> np.ndarray:
+        return np.asarray(self.estimator_.predict(X), dtype=float)
 
 
 def extract_brand_and_model(full_name: str) -> tuple[str, str]:
@@ -377,7 +409,6 @@ def engineer_features(
     out["car_age"] = np.maximum(0, active_year - out["year"]).astype(float)
     effective_age = np.maximum(1.0, out["car_age"])
     out["avg_km_per_year"] = out["km_driven"] / effective_age
-    out["log_km_driven"] = np.log1p(np.maximum(0.0, out["km_driven"]))
 
     out["owner_rank"] = out["owner"].map(OWNER_RANK_MAP).fillna(1).astype(float)
     out["ownership_category"] = (
@@ -391,7 +422,6 @@ def engineer_features(
         else:
             out[col] = pd.to_numeric(out[col], errors="coerce")
 
-    out["power_per_cc"] = np.nan
     return out
 
 
@@ -463,9 +493,6 @@ class VehicleSpecImputer(BaseEstimator, TransformerMixin):
                 ]
                 out.loc[missing_mask, col] = imputed_vals
 
-        out["power_per_cc"] = (
-            out["max_power_bhp"] / np.maximum(out["engine_cc"], 1.0)
-        ) * 1000.0
         return out[ALL_MODEL_FEATURES]
 
 

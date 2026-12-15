@@ -416,82 +416,88 @@
   ],
   "feature_importance": [
     {
-      "key": "max_power_bhp",
-      "feature": "Max Power (bhp)",
-      "importance": 0.39624,
-      "importance_pct": 36.29
+      "key": "vehicle_age",
+      "feature": "Vehicle Age",
+      "importance": 0.30162,
+      "importance_pct": 32.86,
+      "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
-      "key": "year",
-      "feature": "Manufacturing Year",
-      "importance": 0.24774,
-      "importance_pct": 22.69
-    },
-    {
-      "key": "model",
+      "key": "car_model",
       "feature": "Car Model",
-      "importance": 0.18583,
-      "importance_pct": 17.02
+      "importance": 0.29026,
+      "importance_pct": 31.62,
+      "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
-      "key": "torque_nm",
-      "feature": "Engine Torque (Nm)",
-      "importance": 0.08279,
-      "importance_pct": 7.58
+      "key": "max_power_and_torque",
+      "feature": "Max Power & Torque",
+      "importance": 0.14601,
+      "importance_pct": 15.91,
+      "method": "Grouped Test-Set TreeSHAP (log-price space)"
+    },
+    {
+      "key": "engine_capacity_(cc)",
+      "feature": "Engine Capacity (CC)",
+      "importance": 0.04479,
+      "importance_pct": 4.88,
+      "method": "Grouped Test-Set TreeSHAP (log-price space)"
+    },
+    {
+      "key": "kilometers_driven_and_usage",
+      "feature": "Kilometers Driven & Usage",
+      "importance": 0.03767,
+      "importance_pct": 4.1,
+      "method": "Grouped Test-Set TreeSHAP (log-price space)"
+    },
+    {
+      "key": "car_brand_and_segment",
+      "feature": "Car Brand & Segment",
+      "importance": 0.03086,
+      "importance_pct": 3.36,
+      "method": "Grouped Test-Set TreeSHAP (log-price space)"
+    },
+    {
+      "key": "previous_owners",
+      "feature": "Previous Owners",
+      "importance": 0.03,
+      "importance_pct": 3.27,
+      "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
       "key": "transmission",
       "feature": "Transmission",
-      "importance": 0.05013,
-      "importance_pct": 4.59
+      "importance": 0.01374,
+      "importance_pct": 1.5,
+      "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
-      "key": "engine_cc",
-      "feature": "Engine Displacement (CC)",
-      "importance": 0.04725,
-      "importance_pct": 4.33
-    },
-    {
-      "key": "car_age",
-      "feature": "Car Age (Years)",
-      "importance": 0.0377,
-      "importance_pct": 3.45
-    },
-    {
-      "key": "km_driven",
-      "feature": "Kilometers Driven",
-      "importance": 0.01684,
-      "importance_pct": 1.54
-    },
-    {
-      "key": "brand",
-      "feature": "Car Brand",
-      "importance": 0.01102,
-      "importance_pct": 1.01
-    },
-    {
-      "key": "owner_rank",
-      "feature": "Previous Owners",
-      "importance": 0.00759,
-      "importance_pct": 0.7
-    },
-    {
-      "key": "fuel",
+      "key": "fuel_type",
       "feature": "Fuel Type",
-      "importance": 0.00443,
-      "importance_pct": 0.41
+      "importance": 0.01109,
+      "importance_pct": 1.21,
+      "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
-      "key": "avg_km_per_year",
-      "feature": "Avg. Km / Year",
-      "importance": 0.00413,
-      "importance_pct": 0.38
+      "key": "mileage_(kmpl)",
+      "feature": "Mileage (kmpl)",
+      "importance": 0.00595,
+      "importance_pct": 0.65,
+      "method": "Grouped Test-Set TreeSHAP (log-price space)"
     },
     {
-      "key": "seats",
+      "key": "seating_capacity",
       "feature": "Seating Capacity",
-      "importance": 0.00016,
-      "importance_pct": 0.02
+      "importance": 0.00345,
+      "importance_pct": 0.38,
+      "method": "Grouped Test-Set TreeSHAP (log-price space)"
+    },
+    {
+      "key": "seller_type",
+      "feature": "Seller Type",
+      "importance": 0.00246,
+      "importance_pct": 0.27,
+      "method": "Grouped Test-Set TreeSHAP (log-price space)"
     }
   ],
   "segment_depreciation_curves": {
